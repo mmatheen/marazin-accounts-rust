@@ -15,6 +15,10 @@ pub struct Payroll {
     #[env("PAYROLL_VARIANCE_THRESHOLD", default = 10)]
     pub variance_threshold: u32,
 
+    /// GUESS: the unit whose runs pay the Academy's staff-mentor payouts.
+    #[env("PAYROLL_MENTOR_PAYOUT_UNIT", default = "MA")]
+    pub mentor_payout_unit: String,
+
     /// GUESS(input 14): EPF and ETF employer registration numbers for the returns.
     #[env("PAYROLL_EPF_EMPLOYER_NO", default = "")]
     pub epf_employer_no: String,
