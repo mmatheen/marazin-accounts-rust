@@ -4,10 +4,10 @@ use serde_json::json;
 
 use crate::http::guards::ApiTokens;
 use crate::http::handlers::{
-    account_ledgers, accounts, api_tokens, approval_decisions, approvals, client_payments, client_refunds,
-    client_statements, clients, credit_notes, invoice_issues, invoice_voids, invoices, journal_entries,
-    journal_entry_reversals, period_closes, quotation_conversions, quotation_submissions, quotations,
-    recurring_invoices, trial_balances, year_end_closes,
+    account_ledgers, accounts, api_tokens, approval_decisions, approvals, bill_attachments, bill_submissions, bills,
+    client_payments, client_refunds, client_statements, clients, credit_notes, invoice_issues, invoice_voids, invoices,
+    journal_entries, journal_entry_reversals, period_closes, quotation_conversions, quotation_submissions, quotations,
+    recurring_invoices, trial_balances, vendor_credits, vendor_payments, vendors, year_end_closes,
 };
 
 pub fn routes(route: &mut Router) {
@@ -62,5 +62,18 @@ pub fn routes(route: &mut Router) {
         route.get("/recurring-invoices", recurring_invoices::index);
         route.post("/recurring-invoices", recurring_invoices::store);
         route.patch("/recurring-invoices/{recurring_invoice}", recurring_invoices::update);
+
+        route.get("/vendors", vendors::index);
+        route.post("/vendors", vendors::store);
+        route.get("/vendors/{vendor}", vendors::show);
+        route.patch("/vendors/{vendor}", vendors::update);
+        route.get("/bills", bills::index);
+        route.post("/bills", bills::store);
+        route.get("/bills/{bill}", bills::show);
+        route.post("/bills/{bill}/attachment", bill_attachments::store);
+        route.post("/bills/{bill}/submission", bill_submissions::store);
+        route.post("/bills/{bill}/vendor-credits", vendor_credits::store);
+        route.get("/vendor-payments", vendor_payments::index);
+        route.post("/vendor-payments", vendor_payments::store);
     });
 }

@@ -2,6 +2,7 @@ mod account;
 mod api_token;
 mod approval;
 mod audit_log;
+mod bill;
 mod client;
 mod client_payment;
 mod cost_centre;
@@ -20,6 +21,7 @@ pub use approval::{
     ApprovalAction, ApprovalRequest, ApprovalRule, ApprovalRuleLevel, ApprovalStatus, Decision, TransactionType,
 };
 pub use audit_log::AuditLog;
+pub use bill::{Bill, BillKind, BillLine, BillStatus, Vendor, VendorCredit, VendorPayment, VendorPaymentAllocation};
 pub use client::{Client, ClientContact, ClientFactory, Project};
 pub use client_payment::{ClientPayment, ClientPaymentAllocation, ClientRefund, CreditNote, RefundStatus};
 pub use cost_centre::CostCentre;

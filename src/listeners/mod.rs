@@ -1,5 +1,6 @@
 pub mod billing;
 pub mod ledger;
+pub mod purchases;
 
 use laravel::event::{Event, listener};
 
