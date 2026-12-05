@@ -9,6 +9,10 @@ publish = false
 [lib]
 name = "app"
 
+[workspace]
+members = [".", "crates/payroll-engine"]
+default-members = [".", "crates/payroll-engine"]
+
 [dependencies]
 csv = "1.4.0"
 hex = "0.4.3"
