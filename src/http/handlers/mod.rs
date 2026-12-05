@@ -27,6 +27,7 @@ pub mod journal_entry_reversals;
 pub mod my_investments;
 pub mod owner_dashboard;
 pub mod payhere_notifications;
+pub mod payroll;
 pub mod period_actuals;
 pub mod period_closes;
 pub mod quotation_conversions;

@@ -19,6 +19,7 @@ mod ledger_period;
 mod number_series;
 mod online_payment;
 mod organisation;
+pub mod payroll;
 mod period_actual;
 mod quotation;
 mod role;

@@ -21,6 +21,8 @@ pub enum TransactionType {
     LoanOrAdvance,
     ManualJournal,
     PeriodReopen,
+    AttendanceCorrection,
+    LeaveRequest,
     Quotation,
     Commission,
     MentorPayout,
