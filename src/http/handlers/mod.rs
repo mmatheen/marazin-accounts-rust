@@ -1,6 +1,13 @@
+pub mod account_ledgers;
+pub mod accounts;
 pub mod api_tokens;
 pub mod approval_decisions;
 pub mod approvals;
 pub mod dashboard;
+pub mod journal_entries;
+pub mod journal_entry_reversals;
+pub mod period_closes;
 pub mod sessions;
+pub mod trial_balances;
 pub mod welcome;
+pub mod year_end_closes;
