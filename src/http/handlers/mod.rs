@@ -1,3 +1,4 @@
+pub mod academy;
 pub mod account_ledgers;
 pub mod accounts;
 pub mod api_tokens;
@@ -25,6 +26,7 @@ pub mod journal_entries;
 pub mod journal_entry_reversals;
 pub mod money_account_balances;
 pub mod money_accounts;
+pub mod payroll;
 pub mod period_closes;
 pub mod petty_cash_counts;
 pub mod petty_cash_top_ups;

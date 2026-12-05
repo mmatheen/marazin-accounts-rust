@@ -1,3 +1,4 @@
+pub mod academy;
 mod account;
 mod api_token;
 mod approval;
@@ -13,6 +14,7 @@ mod ledger_period;
 mod money_account;
 mod number_series;
 mod organisation;
+pub mod payroll;
 mod quotation;
 mod role;
 mod user;

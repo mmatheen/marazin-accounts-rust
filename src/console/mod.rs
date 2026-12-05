@@ -1,3 +1,4 @@
+mod academy;
 mod inspire;
 
 use laravel::schedule::{self, Schedule};
@@ -11,6 +12,10 @@ fn schedule(schedule: &mut Schedule) {
     // 00:30 UTC is 06:00 in Sri Lanka...
     schedule.call(raise_recurring_invoices).daily_at("00:30");
     schedule.call(remind_overdue_invoices).daily_at("03:30");
+    schedule.command("academy:post-due").daily_at("00:30");
+    schedule.command("academy:recognise-revenue").daily_at("01:00");
+    // The scheduler runs in UTC; this is 09:00 in Sri Lanka...
+    schedule.command("academy:send-reminders").daily_at("03:30");
 }
 
 async fn raise_recurring_invoices() -> laravel::Result<()> {
