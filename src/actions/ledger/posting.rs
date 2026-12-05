@@ -69,7 +69,7 @@ impl Posting {
         self
     }
 
-    fn check_balanced(&self) -> Result<(), LedgerError> {
+    pub fn check_balanced(&self) -> Result<(), LedgerError> {
         if self.lines.len() < 2 {
             return Err(LedgerError::TooFewLines);
         }

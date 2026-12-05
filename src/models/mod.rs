@@ -25,7 +25,9 @@ mod organisation;
 pub mod payroll;
 mod period_actual;
 mod quotation;
+mod recurring_journal;
 mod role;
+mod tax_setting;
 mod user;
 mod zoho;
 
@@ -60,6 +62,8 @@ pub use online_payment::{OnlinePayment, PaymentStatus};
 pub use organisation::{BusinessUnit, Location};
 pub use period_actual::{Metric, PeriodActual, ScopeType, month_of};
 pub use quotation::{Quotation, QuotationLine, QuotationStatus};
+pub use recurring_journal::{JournalTemplateLine, RecurringJournal, RecurringJournalStatus};
 pub use role::{Action, Module, Role, RoleAssignment, RolePermission};
+pub use tax_setting::TaxSetting;
 pub use user::{User, UserFactory};
 pub use zoho::{ZohoAccountMapping, ZohoRecord};

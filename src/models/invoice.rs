@@ -62,6 +62,8 @@ pub struct Invoice {
     #[default]
     pub discount_cents: i64,
     #[default]
+    pub tax_cents: i64,
+    #[default]
     pub total_cents: i64,
     #[default]
     pub paid_cents: i64,

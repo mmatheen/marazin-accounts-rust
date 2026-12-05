@@ -1,11 +1,12 @@
 use laravel::db;
 use laravel::event::{Event, listener};
+use laravel::model::update;
 use laravel::time::civil::Date;
 
 use crate::actions::ledger;
 use crate::audit::{self, Entry};
-use crate::events::ApprovalGranted;
-use crate::models::{ApprovalRequest, JournalEntry, LedgerPeriod, User};
+use crate::events::{ApprovalGranted, ApprovalRejected};
+use crate::models::{ApprovalRequest, JournalEntry, LedgerPeriod, RecurringJournal, RecurringJournalStatus, User};
 
 /// Carries out ledger work once its approval is granted: posting a manual journal, reversing a
 /// posted entry, or re-opening a closed month.
@@ -60,7 +61,32 @@ pub async fn apply_approved_ledger_request(event: Event<ApprovalGranted>) -> lar
             .await
             .map(drop)
         }
+        "recurring_journal" => {
+            let mut journal = RecurringJournal::find_or_fail(subject_id).await?;
+            if journal.status == RecurringJournalStatus::PendingApproval {
+                update!(journal {
+                    status: RecurringJournalStatus::Active
+                })
+                .await?;
+            }
+            Ok(())
+        }
         _ => Ok(()),
     }))
     .await
+}
+
+#[listener]
+pub async fn mark_rejected_recurring_journal(event: Event<ApprovalRejected>) -> laravel::Result<()> {
+    let request = ApprovalRequest::find_or_fail(event.approval_request_id).await?;
+    if let ("recurring_journal", Some(id)) = (request.subject_type.as_str(), request.subject_id) {
+        let mut journal = RecurringJournal::find_or_fail(id).await?;
+        if journal.status == RecurringJournalStatus::PendingApproval {
+            update!(journal {
+                status: RecurringJournalStatus::Rejected
+            })
+            .await?;
+        }
+    }
+    Ok(())
 }

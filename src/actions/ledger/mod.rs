@@ -2,13 +2,17 @@
 //! Academy) writes to the books only through `post`, `reverse`, or the draft/publish pair here.
 
 mod balances;
+mod opening;
 mod periods;
 mod posting;
+mod recurring;
 mod shares;
 
 pub use balances::{AccountBalance, BalanceFilter, LedgerLine, account_lines, trial_balance};
+pub use opening::{OpeningLine, post_opening_balances};
 pub use periods::{close_period, close_year, ensure_open, fiscal_year_start, reopen_period};
 pub use posting::{AccountRef, ForeignAmount, Line, Posting, account_for, draft, post, publish, reverse};
+pub use recurring::{RecurringDraft, create_recurring, run_due_journals};
 pub use shares::proportional_lines;
 
 use laravel::errors::Status;
