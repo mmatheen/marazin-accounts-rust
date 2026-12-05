@@ -59,6 +59,6 @@ pub fn line_amount(quantity: &Decimal, unit_price_cents: i64) -> i64 {
         .unwrap_or(i64::MAX)
 }
 
-pub(crate) fn rupees(cents: i64) -> Decimal {
+pub fn rupees_of(cents: i64) -> Decimal {
     Decimal::from(cents) / Decimal::from(100)
 }

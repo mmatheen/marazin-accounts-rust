@@ -3,7 +3,7 @@ use laravel::model::{create, row, update};
 use laravel::time::civil::Date;
 
 use super::invoices::{InvoiceDraft, LineInput, create_invoice};
-use super::{BillingError, line_amount, rupees};
+use super::{BillingError, line_amount, rupees_of};
 use crate::actions::{ledger, numbering};
 use crate::approvals::{self, NewApproval};
 use crate::models::{
@@ -80,7 +80,7 @@ pub async fn submit(requester: &User, mut quotation: Quotation) -> laravel::Resu
             NewApproval {
                 transaction_type: TransactionType::Quotation,
                 business_unit_id: quotation.business_unit_id,
-                amount: rupees(quotation.total_cents),
+                amount: rupees_of(quotation.total_cents),
                 subject_type: "quotation".into(),
                 subject_id: Some(quotation.id),
                 summary: format!("Quotation {}", quotation.number),

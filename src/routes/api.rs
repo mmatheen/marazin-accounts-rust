@@ -5,12 +5,15 @@ use serde_json::json;
 use crate::http::guards::ApiTokens;
 use crate::http::handlers::payroll::*;
 use crate::http::handlers::{
-    account_ledgers, accounts, api_tokens, approval_decisions, approvals, budget_variance_exports, budgets,
-    client_payments, client_refunds, client_statements, clients, credit_notes, devices, financial_reports,
-    investor_agreements, investor_payouts, investor_statement_exports, investor_statements, investors, invoice_issues,
-    invoice_voids, invoices, journal_entries, journal_entry_reversals, my_investments, owner_dashboard,
-    payhere_notifications, period_actuals, period_closes, quotation_conversions, quotation_submissions, quotations,
-    recurring_invoices, trial_balances, year_end_closes,
+    account_ledgers, accounts, api_tokens, approval_decisions, approvals, bank_reconciliations, bank_rules,
+    bank_statement_imports, bank_statement_line_matches, bank_statement_lines, bill_attachments, bill_submissions,
+    bills, budget_variance_exports, budgets, client_payments, client_refunds, client_statements, clients, credit_notes,
+    devices, financial_reports, fund_transfers, investor_agreements, investor_payouts, investor_statement_exports,
+    investor_statements, investors, invoice_issues, invoice_voids, invoices, journal_entries, journal_entry_reversals,
+    money_account_balances, money_accounts, my_investments, owner_dashboard, payhere_notifications, period_actuals,
+    period_closes, petty_cash_counts, petty_cash_top_ups, petty_cash_vouchers, quotation_conversions,
+    quotation_submissions, quotations, recurring_invoices, trial_balances, vendor_credits, vendor_payments, vendors,
+    year_end_closes,
 };
 
 pub fn routes(route: &mut Router) {
@@ -111,6 +114,49 @@ pub fn routes(route: &mut Router) {
         route.get("/recurring-invoices", recurring_invoices::index);
         route.post("/recurring-invoices", recurring_invoices::store);
         route.patch("/recurring-invoices/{recurring_invoice}", recurring_invoices::update);
+
+        route.get("/vendors", vendors::index);
+        route.post("/vendors", vendors::store);
+        route.get("/vendors/{vendor}", vendors::show);
+        route.patch("/vendors/{vendor}", vendors::update);
+        route.get("/bills", bills::index);
+        route.post("/bills", bills::store);
+        route.get("/bills/{bill}", bills::show);
+        route.post("/bills/{bill}/attachment", bill_attachments::store);
+        route.post("/bills/{bill}/submission", bill_submissions::store);
+        route.post("/bills/{bill}/vendor-credits", vendor_credits::store);
+        route.get("/vendor-payments", vendor_payments::index);
+        route.post("/vendor-payments", vendor_payments::store);
+
+        route.get("/money-accounts", money_accounts::index);
+        route.post("/money-accounts", money_accounts::store);
+        route.get("/money-accounts/{money_account}", money_accounts::show);
+        route.patch("/money-accounts/{money_account}", money_accounts::update);
+        route.get("/money-accounts/{money_account}/balance", money_account_balances::show);
+        route.post("/money-accounts/{money_account}/top-ups", petty_cash_top_ups::store);
+        route.post("/money-accounts/{money_account}/vouchers", petty_cash_vouchers::store);
+        route.post("/money-accounts/{money_account}/counts", petty_cash_counts::store);
+        route.post(
+            "/money-accounts/{money_account}/statements",
+            bank_statement_imports::store,
+        );
+        route.get(
+            "/money-accounts/{money_account}/statement-lines",
+            bank_statement_lines::index,
+        );
+        route.post(
+            "/money-accounts/{money_account}/reconciliations",
+            bank_reconciliations::store,
+        );
+        route.post(
+            "/bank-statement-lines/{bank_statement_line}/match",
+            bank_statement_line_matches::store,
+        );
+        route.get("/bank-rules", bank_rules::index);
+        route.post("/bank-rules", bank_rules::store);
+        route.delete("/bank-rules/{bank_rule}", bank_rules::destroy);
+        route.get("/fund-transfers", fund_transfers::index);
+        route.post("/fund-transfers", fund_transfers::store);
 
         route.prefix("/academy").group(super::academy::routes);
         route.prefix("/payroll").group(payroll_routes);

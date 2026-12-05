@@ -3,7 +3,7 @@ use laravel::model::{create, update};
 use laravel::time::civil::Date;
 
 use super::invoices::project_cost_centre;
-use super::{BillingError, rupees};
+use super::{BillingError, rupees_of};
 use crate::actions::ledger::{self, Line, Posting};
 use crate::actions::numbering;
 use crate::approvals::{self, NewApproval};
@@ -214,7 +214,7 @@ pub async fn request_refund(
             NewApproval {
                 transaction_type: TransactionType::Refund,
                 business_unit_id: invoice.business_unit_id,
-                amount: rupees(amount_cents),
+                amount: rupees_of(amount_cents),
                 subject_type: "client_refund".into(),
                 subject_id: Some(refund.id),
                 summary: format!("Refund on {}: {reason}", invoice.number.as_deref().unwrap_or_default()),

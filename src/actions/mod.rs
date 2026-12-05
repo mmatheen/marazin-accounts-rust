@@ -1,7 +1,9 @@
 pub mod academy;
+pub mod banking;
 pub mod billing;
 pub mod investor_statements;
 pub mod ledger;
 pub mod numbering;
 pub mod payroll;
+pub mod purchases;
 pub mod zoho_import;
