@@ -12,6 +12,7 @@ pub mod investor_statements;
 pub mod investors;
 pub mod my_investments;
 pub mod owner_dashboard;
+pub mod payhere_notifications;
 pub mod period_actuals;
 pub mod sessions;
 pub mod welcome;

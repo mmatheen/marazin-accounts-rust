@@ -19,3 +19,9 @@ pub struct ApprovalAwaiting {
     pub approval_request_id: u64,
     pub level: i32,
 }
+
+/// An online gateway confirmed a payment. The Academy module listens to match it to an invoice.
+#[derive(Event)]
+pub struct OnlinePaymentReceived {
+    pub online_payment_id: u64,
+}

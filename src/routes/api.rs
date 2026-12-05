@@ -5,13 +5,14 @@ use serde_json::json;
 use crate::http::guards::ApiTokens;
 use crate::http::handlers::{
     api_tokens, approval_decisions, approvals, budget_variance_exports, budgets, devices, investor_agreements,
-    investor_payouts, investor_statement_exports, investor_statements, investors, my_investments, owner_dashboard, period_actuals,
+    investor_payouts, investor_statement_exports, investor_statements, investors, my_investments, owner_dashboard, payhere_notifications, period_actuals,
 };
 
 pub fn routes(route: &mut Router) {
     route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
 
     route.post("/tokens", api_tokens::store);
+    route.post("/payhere/notify", payhere_notifications::store);
 
     route.middleware(Authenticate::via::<ApiTokens>()).group(|route| {
         route.get("/me", api_tokens::me);
