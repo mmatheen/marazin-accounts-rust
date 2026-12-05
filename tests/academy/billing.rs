@@ -72,6 +72,27 @@ async fn a_custom_plan_must_add_up_to_the_fee(app: Application) {
 }
 
 #[laravel::test]
+async fn a_bank_payment_must_go_to_one_of_the_academys_bank_accounts(app: Application) {
+    let academy = academy(&app).await;
+    let enrolment = enrol(&app, &academy, &academy.student, &academy.batch).await;
+
+    app.post("/api/academy/payments")
+        .acting_as(&academy.admin)
+        .json(json!({
+            "enrolment_id": enrolment.id,
+            "received_on": "2027-01-05",
+            "amount_cents": 2_000_000,
+            "method": "bank_transfer",
+            "bank_account_id": academy.bank.id + 1000,
+        }))
+        .await
+        .assert_unprocessable()
+        .assert_invalid(&["bank_account_id"]);
+
+    assert_eq!(Payment::query().count().await.unwrap(), 0);
+}
+
+#[laravel::test]
 async fn a_payment_settles_the_oldest_instalments_and_posts_both_bases(app: Application) {
     let academy = academy(&app).await;
     let enrolment = enrol(&app, &academy, &academy.student, &academy.batch).await;
@@ -101,7 +122,7 @@ async fn a_payment_settles_the_oldest_instalments_and_posts_both_bases(app: Appl
     );
     assert_eq!(balance("academy.course_revenue", Basis::Cash).await, -2_000_000);
     assert_eq!(balance("academy.pass_through_liability", Basis::Cash).await, -500_000);
-    assert_eq!(balance("academy.bank", Basis::Cash).await, 2_500_000);
+    assert_eq!(account_balance(academy.bank.account_id, Basis::Cash).await, 2_500_000);
 
     texts.assert_sent_where(|text| {
         text.to() == "+94771234567" && text.text().contains("LKR 25,000.00") && text.text().contains("LKR 70,000.00")
@@ -291,7 +312,7 @@ async fn onsite_cash_is_tracked_from_the_desk_to_the_bank(app: Application) {
 
     app.post(format!("/api/academy/cash-handovers/{handover_id}/deposit"))
         .acting_as(&accounts)
-        .json(json!({ "bank_account_id": 3, "deposited_on": "2027-01-03" }))
+        .json(json!({ "bank_account_id": academy.bank.id, "deposited_on": "2027-01-03" }))
         .await
         .assert_unprocessable();
 
@@ -307,14 +328,14 @@ async fn onsite_cash_is_tracked_from_the_desk_to_the_bank(app: Application) {
 
     app.post(format!("/api/academy/cash-handovers/{handover_id}/deposit"))
         .acting_as(&accounts)
-        .json(json!({ "bank_account_id": 3, "deposited_on": "2027-01-03", "reference": "DEP-889" }))
+        .json(json!({ "bank_account_id": academy.bank.id, "deposited_on": "2027-01-03", "reference": "DEP-889" }))
         .await
         .assert_ok();
 
     let payment = Payment::find_or_fail(payment_id).await.unwrap();
     assert_eq!(payment.custody_status, Some(CustodyStatus::Deposited));
     assert_eq!(balance("academy.cash_on_hand", Basis::Cash).await, 0);
-    assert_eq!(balance("academy.bank", Basis::Cash).await, 2_000_000);
+    assert_eq!(account_balance(academy.bank.account_id, Basis::Cash).await, 2_000_000);
 }
 
 fn with_payhere() -> Application {
@@ -373,6 +394,7 @@ async fn payhere_payments_match_the_invoice_once(app: Application) {
     assert_eq!(payments.len(), 1);
     assert_eq!(payments[0].amount_cents, 2_000_000);
     assert_eq!(installments_of(&enrolment).await[0].status, InstallmentStatus::Paid);
+    assert_eq!(balance("academy.payhere_clearing", Basis::Cash).await, 2_000_000);
 }
 
 #[laravel::test]

@@ -1,7 +1,8 @@
+use app::actions::banking::{self, NewMoneyAccount};
 use app::models::academy::{Batch, Course, Enrolment, Student};
 use app::models::{
-    AccountMapping, ApprovalRule, ApprovalRuleLevel, Basis, BusinessUnit, JournalEntry, JournalLine, Location, Role,
-    RoleAssignment, TransactionType, User,
+    AccountMapping, ApprovalRule, ApprovalRuleLevel, Basis, BusinessUnit, JournalEntry, JournalLine, Location,
+    MoneyAccount, MoneyAccountKind, Role, RoleAssignment, TransactionType, User,
 };
 use laravel::model::create;
 use laravel::numeric::Decimal;
@@ -12,6 +13,7 @@ pub struct Academy {
     pub admin: User,
     pub batch: Batch,
     pub student: Student,
+    pub bank: MoneyAccount,
 }
 
 pub fn date(text: &str) -> Date {
@@ -100,7 +102,25 @@ pub async fn academy(app: &Application) -> Academy {
         .await
         .unwrap();
 
-    Academy { admin, batch, student }
+    let bank = banking::open_account(NewMoneyAccount {
+        business_unit_id: unit.id,
+        kind: MoneyAccountKind::Bank,
+        name: "Academy current account".into(),
+        bank_name: Some("Commercial Bank".into()),
+        account_number: None,
+        currency: "LKR".into(),
+        float_cents: 0,
+        custodian_id: None,
+    })
+    .await
+    .unwrap();
+
+    Academy {
+        admin,
+        batch,
+        student,
+        bank,
+    }
 }
 
 pub async fn enrol(app: &Application, academy: &Academy, student: &Student, batch: &Batch) -> Enrolment {
@@ -131,7 +151,7 @@ pub async fn pay(
             "received_on": on,
             "amount_cents": cents,
             "method": "bank_transfer",
-            "bank_account_id": 1,
+            "bank_account_id": academy.bank.id,
         }))
         .await;
     response.assert_created();
@@ -172,6 +192,12 @@ pub async fn balance(key: &str, basis: Basis) -> i64 {
         .await
         .unwrap()
         .unwrap();
+
+    account_balance(mapping.account_id, basis).await
+}
+
+pub async fn account_balance(account_id: u64, basis: Basis) -> i64 {
+    let unit = unit().await;
     let entry_ids = JournalEntry::query()
         .filter(JournalEntry::business_unit_id.eq(unit.id))
         .filter(JournalEntry::basis.is_in(basis.included()))
@@ -181,7 +207,7 @@ pub async fn balance(key: &str, basis: Basis) -> i64 {
         .unwrap();
     let lines = JournalLine::query()
         .filter(JournalLine::journal_entry_id.is_in(entry_ids))
-        .filter(JournalLine::account_id.eq(mapping.account_id))
+        .filter(JournalLine::account_id.eq(account_id))
         .get()
         .await
         .unwrap();

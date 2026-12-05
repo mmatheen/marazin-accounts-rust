@@ -1,10 +1,11 @@
 //! The one place the Academy posts to the general ledger (`crate::actions::ledger`).
 
 use laravel::time::civil::Date;
+use laravel::validation::invalid;
 
-use crate::actions::ledger::{self as general_ledger, Line, Posting};
+use crate::actions::ledger::{self as general_ledger, AccountRef, Line, Posting};
 use crate::models::academy::Batch;
-use crate::models::{Basis, JournalEntry};
+use crate::models::{Basis, JournalEntry, MoneyAccount, MoneyAccountKind};
 
 pub const RECEIVABLES: &str = "academy.receivables";
 pub const DEFERRED_REVENUE: &str = "academy.deferred_revenue";
@@ -12,8 +13,7 @@ pub const COURSE_REVENUE: &str = "academy.course_revenue";
 pub const PASS_THROUGH: &str = "academy.pass_through_liability";
 pub const STUDENT_CREDIT: &str = "academy.student_credit";
 pub const CASH_ON_HAND: &str = "academy.cash_on_hand";
-pub const UNDEPOSITED: &str = "academy.undeposited_cash";
-pub const BANK: &str = "academy.bank";
+pub const PAYHERE_CLEARING: &str = "academy.payhere_clearing";
 pub const REFUNDS_PAYABLE: &str = "academy.refunds_payable";
 pub const MENTOR_EXPENSE: &str = "academy.mentor_expense";
 pub const MENTOR_PAYABLE: &str = "academy.mentor_payable";
@@ -110,23 +110,21 @@ pub async fn post(journal: Journal) -> laravel::Result<Option<JournalEntry>> {
         None => None,
     };
 
-    let lines = journal.lines.iter().map(|(account, cents)| {
-        let line = match (*account, *cents > 0) {
-            (Account::Key(key), true) => Line::debit(key, *cents),
-            (Account::Key(key), false) => Line::credit(key, -cents),
-            (Account::Bank(_), true) => Line::debit(BANK, *cents),
-            (Account::Bank(_), false) => Line::credit(BANK, -cents),
+    let mut lines = Vec::with_capacity(journal.lines.len());
+
+    for (account, cents) in &journal.lines {
+        let account: AccountRef = match account {
+            Account::Key(key) => (*key).into(),
+            Account::Bank(id) => bank_ledger_account(*id, unit.id).await?.into(),
+        };
+        let line = if *cents > 0 {
+            Line::debit(account, *cents)
+        } else {
+            Line::credit(account, -cents)
         };
 
-        // Bank accounts get their own ledger accounts with the banking module; until then they
-        // share `academy.bank` and the line notes which account it was...
-        let line = match account {
-            Account::Bank(id) => line.description(format!("Bank account {id}")),
-            Account::Key(_) => line,
-        };
-
-        line.cost_centre(cost_centre)
-    });
+        lines.push(line.cost_centre(cost_centre));
+    }
 
     let entry = general_ledger::post(
         Posting::new(
@@ -143,4 +141,14 @@ pub async fn post(journal: Journal) -> laravel::Result<Option<JournalEntry>> {
     .await?;
 
     Ok(Some(entry))
+}
+
+/// The ledger account behind one of the Academy's bank accounts from the banking module.
+async fn bank_ledger_account(money_account_id: u64, unit_id: u64) -> laravel::Result<u64> {
+    match MoneyAccount::find(money_account_id).await? {
+        Some(money) if money.business_unit_id == unit_id && money.kind == MoneyAccountKind::Bank && money.is_active => {
+            Ok(money.account_id)
+        }
+        _ => invalid!(bank_account_id => "Choose one of the Academy's active bank accounts."),
+    }
 }
