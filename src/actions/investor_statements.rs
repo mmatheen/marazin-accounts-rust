@@ -14,7 +14,11 @@ pub enum StatementError {
 
     #[error("No {metric} has been recorded for {scope} in {month}.")]
     #[status(422)]
-    MissingProfit { metric: &'static str, scope: String, month: String },
+    MissingProfit {
+        metric: &'static str,
+        scope: String,
+        month: String,
+    },
 
     #[error("A statement for a later month already exists; regenerate from the latest month only.")]
     #[status(422)]
@@ -23,17 +27,18 @@ pub enum StatementError {
 
 /// Builds (or rebuilds) one month's statement, carrying losses and advances
 /// forward from the month before.
-pub async fn generate(
-    agreement: &InvestorAgreement,
-    month: Date,
-) -> laravel::Result<InvestorStatement> {
+pub async fn generate(agreement: &InvestorAgreement, month: Date) -> laravel::Result<InvestorStatement> {
     let period = month_of(month);
 
     if !agreement.is_active_in(period) {
         return Err(StatementError::Inactive(month_label(period)).into());
     }
 
-    let later = agreement.statements().filter(InvestorStatement::period.gt(period)).exists().await?;
+    let later = agreement
+        .statements()
+        .filter(InvestorStatement::period.gt(period))
+        .exists()
+        .await?;
     if later {
         return Err(StatementError::LaterStatementExists.into());
     }
@@ -44,7 +49,10 @@ pub async fn generate(
         .get()
         .await?;
     let figure = |metric: Metric| {
-        actuals.iter().find(|actual| actual.metric == metric).map(|actual| actual.amount.clone())
+        actuals
+            .iter()
+            .find(|actual| actual.metric == metric)
+            .map(|actual| actual.amount.clone())
     };
 
     let basis = agreement.profit_basis.metric();
@@ -67,11 +75,13 @@ pub async fn generate(
         .unwrap_or_default();
 
     let month = profit_share::calculate(&agreement.terms(), &scope_profit, &opening);
-    let Balances { loss_carried_forward, advance_outstanding } = month.closing;
+    let Balances {
+        loss_carried_forward,
+        advance_outstanding,
+    } = month.closing;
 
     InvestorStatement::update_or_create(
-        InvestorStatement::investor_agreement_id.eq(agreement.id)
-            & InvestorStatement::period.eq(period),
+        InvestorStatement::investor_agreement_id.eq(agreement.id) & InvestorStatement::period.eq(period),
         create!(InvestorStatement {
             revenue: figure(Metric::Revenue),
             expenses: figure(Metric::Expenses),

@@ -55,6 +55,9 @@ pub struct InvestorFactory;
 
 impl InvestorFactory {
     fn definition(fake: &mut Faker) -> impl IntoCreate<Investor> {
-        create!(Investor { name: fake.name(), email: fake.unique().email() })
+        create!(Investor {
+            name: fake.name(),
+            email: fake.unique().email()
+        })
     }
 }

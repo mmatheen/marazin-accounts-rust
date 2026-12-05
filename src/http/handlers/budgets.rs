@@ -8,7 +8,9 @@ use serde::Serialize;
 
 use crate::access::{self, UnitAccess};
 use crate::audit::{self, Entry};
-use crate::models::{Action, Budget, BudgetLine, BudgetPolicy, BusinessUnit, Metric, Module, ScopeType, User, month_of};
+use crate::models::{
+    Action, Budget, BudgetLine, BudgetPolicy, BusinessUnit, Metric, Module, ScopeType, User, month_of,
+};
 use crate::reports::budget_variance::{self, Variance};
 
 #[laravel::input]
@@ -81,14 +83,19 @@ pub async fn store(
                 BudgetLine::budget_id.eq(budget.id)
                     & BudgetLine::period.eq(month_of(line.period))
                     & BudgetLine::metric.eq(line.metric),
-                create!(BudgetLine { amount: &line.amount, .. }),
+                create!(BudgetLine {
+                    amount: &line.amount,
+                    ..
+                }),
             )
             .await?;
         }
 
         audit::record(
             Some(&user),
-            Entry::new("budget.created", "budget", budget.id).unit(budget.business_unit_id).after(&budget),
+            Entry::new("budget.created", "budget", budget.id)
+                .unit(budget.business_unit_id)
+                .after(&budget),
         )
         .await?;
 

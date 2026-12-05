@@ -3,7 +3,9 @@ use laravel::model::create;
 use laravel::testing::prelude::*;
 
 async fn unit(code: &str) -> laravel::Result<BusinessUnit> {
-    Ok(BusinessUnit::first_where(BusinessUnit::code.eq(code)).await?.expect("seeded"))
+    Ok(BusinessUnit::first_where(BusinessUnit::code.eq(code))
+        .await?
+        .expect("seeded"))
 }
 
 async fn user_with_role(role: &str, unit: Option<u64>) -> laravel::Result<User> {
@@ -104,7 +106,9 @@ async fn finance_runs_an_agreement_from_set_up_to_payout(app: Application) -> la
         .json(json!({ "period": "2026-04-01" }))
         .await
         .assert_created()
-        .assert_json(json!({ "share_amount": "20000.00", "payout_due": "50000.00", "advance_outstanding": "30000.00" }));
+        .assert_json(
+            json!({ "share_amount": "20000.00", "payout_due": "50000.00", "advance_outstanding": "30000.00" }),
+        );
 
     let may = app
         .post(format!("/api/investor-agreements/{agreement_id}/statements"))
@@ -143,7 +147,8 @@ async fn finance_runs_an_agreement_from_set_up_to_payout(app: Application) -> la
         .assert_ok()
         .assert_download("investor-statement-AGR-001-2026-05.xlsx");
 
-    app.assert_database_has("audit_logs", json!({ "action": "investor_payout.recorded" })).await;
+    app.assert_database_has("audit_logs", json!({ "action": "investor_payout.recorded" }))
+        .await;
 
     Ok(())
 }
@@ -159,7 +164,10 @@ async fn a_statement_needs_the_months_profit(app: Application) -> laravel::Resul
         .json(json!({ "period": "2026-06-01" }))
         .await
         .assert_unprocessable()
-        .assert_json_path("message", "No Net profit (accrual) has been recorded for Marazin Academy in June 2026.");
+        .assert_json_path(
+            "message",
+            "No Net profit (accrual) has been recorded for Marazin Academy in June 2026.",
+        );
 
     Ok(())
 }
@@ -186,7 +194,15 @@ async fn a_profit_share_above_one_hundred_percent_is_rejected(app: Application) 
 async fn investors_see_only_their_own_agreements(app: Application) -> laravel::Result<()> {
     let academy = unit("MA").await?;
     let login = user_with_role("Investor", None).await?;
-    let mine = agreement_for(&create!(Investor { name: "Mine", user_id: login.id }).await?, academy.id).await?;
+    let mine = agreement_for(
+        &create!(Investor {
+            name: "Mine",
+            user_id: login.id
+        })
+        .await?,
+        academy.id,
+    )
+    .await?;
     let theirs = agreement_for(&Investor::factory().create().await?, academy.id).await?;
 
     app.get("/api/my/investments")
@@ -196,8 +212,14 @@ async fn investors_see_only_their_own_agreements(app: Application) -> laravel::R
         .assert_json_count_at("", 1)
         .assert_json_path("0.id", mine.id);
 
-    app.get(format!("/api/investor-agreements/{}", mine.id)).acting_as(&login).await.assert_ok();
-    app.get(format!("/api/investor-agreements/{}", theirs.id)).acting_as(&login).await.assert_not_found();
+    app.get(format!("/api/investor-agreements/{}", mine.id))
+        .acting_as(&login)
+        .await
+        .assert_ok();
+    app.get(format!("/api/investor-agreements/{}", theirs.id))
+        .acting_as(&login)
+        .await
+        .assert_not_found();
     app.get("/api/investors").acting_as(&login).await.assert_forbidden();
     app.post(format!("/api/investor-agreements/{}/statements", mine.id))
         .acting_as(&login)
@@ -212,7 +234,11 @@ async fn investors_see_only_their_own_agreements(app: Application) -> laravel::R
 async fn staff_without_investor_rights_cannot_manage_investors(app: Application) -> laravel::Result<()> {
     let payroll = user_with_role("Payroll officer", None).await?;
 
-    app.post("/api/investors").acting_as(&payroll).json(json!({ "name": "X" })).await.assert_forbidden();
+    app.post("/api/investors")
+        .acting_as(&payroll)
+        .json(json!({ "name": "X" }))
+        .await
+        .assert_forbidden();
     app.get("/api/investors").await.assert_unauthorized();
 
     Ok(())
@@ -239,7 +265,13 @@ async fn regenerating_an_earlier_month_is_refused_once_a_later_one_exists(app: A
         .json(json!({ "period": "2026-04-01" }))
         .await
         .assert_unprocessable();
-    assert_eq!(InvestorStatement::query().filter(InvestorStatement::investor_agreement_id.eq(agreement.id)).count().await?, 2);
+    assert_eq!(
+        InvestorStatement::query()
+            .filter(InvestorStatement::investor_agreement_id.eq(agreement.id))
+            .count()
+            .await?,
+        2
+    );
 
     Ok(())
 }

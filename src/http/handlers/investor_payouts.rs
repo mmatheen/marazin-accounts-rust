@@ -36,7 +36,11 @@ pub async fn store(
 ) -> laravel::Result<Created<InvestorPayout>> {
     user.authorize(InvestorAgreementPolicy::edit, &agreement).await?;
 
-    let payout = create!(InvestorPayout { investor_agreement: &agreement, ..input }).await?;
+    let payout = create!(InvestorPayout {
+        investor_agreement: &agreement,
+        ..input
+    })
+    .await?;
     audit::record(
         Some(&user),
         Entry::new("investor_payout.recorded", "investor_payout", payout.id)

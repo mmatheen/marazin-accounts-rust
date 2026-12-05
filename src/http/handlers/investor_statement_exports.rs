@@ -20,7 +20,11 @@ pub async fn show(
     user.authorize(InvestorAgreementPolicy::view, &agreement).await?;
 
     let report = investor_statement::build(&statement).await?;
-    let name = format!("investor-statement-{}-{}", agreement.reference, statement.period.strftime("%Y-%m"));
+    let name = format!(
+        "investor-statement-{}-{}",
+        agreement.reference,
+        statement.period.strftime("%Y-%m")
+    );
 
     report.download(&name, options.format)
 }

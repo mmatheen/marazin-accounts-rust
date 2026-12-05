@@ -37,20 +37,50 @@ pub async fn build(statement: &InvestorStatement) -> laravel::Result<Report> {
     if let Some(expenses) = &statement.expenses {
         report.row([Cell::text("Expenses"), Cell::Money(-expenses.clone())]);
     }
-    report.total([Cell::text("Net profit for the month"), Cell::Money(statement.scope_profit.clone())]);
+    report.total([
+        Cell::text("Net profit for the month"),
+        Cell::Money(statement.scope_profit.clone()),
+    ]);
 
     report.section("Profit share");
-    report.row([Cell::text("Loss brought forward"), Cell::Money(-statement.loss_brought_forward.clone())]);
-    report.row([Cell::text("Profit subject to share"), Cell::Money(statement.profit_base.clone())]);
-    report.row([Cell::text("Investor's share"), Cell::Money(statement.share_amount.clone())]);
-    report.row([Cell::text("Advance recovered"), Cell::Money(-statement.advance_recovered.clone())]);
-    report.row([Cell::text("Minimum payout top-up"), Cell::Money(statement.minimum_top_up.clone())]);
-    report.total([Cell::text("Payout due for the month"), Cell::Money(statement.payout_due.clone())]);
+    report.row([
+        Cell::text("Loss brought forward"),
+        Cell::Money(-statement.loss_brought_forward.clone()),
+    ]);
+    report.row([
+        Cell::text("Profit subject to share"),
+        Cell::Money(statement.profit_base.clone()),
+    ]);
+    report.row([
+        Cell::text("Investor's share"),
+        Cell::Money(statement.share_amount.clone()),
+    ]);
+    report.row([
+        Cell::text("Advance recovered"),
+        Cell::Money(-statement.advance_recovered.clone()),
+    ]);
+    report.row([
+        Cell::text("Minimum payout top-up"),
+        Cell::Money(statement.minimum_top_up.clone()),
+    ]);
+    report.total([
+        Cell::text("Payout due for the month"),
+        Cell::Money(statement.payout_due.clone()),
+    ]);
 
     report.section("Balances");
-    report.row([Cell::text("Paid during the month"), Cell::Money(paid_this_month.unwrap_or_default())]);
-    report.row([Cell::text("Loss carried forward"), Cell::Money(statement.loss_carried_forward.clone())]);
-    report.row([Cell::text("Advances outstanding"), Cell::Money(statement.advance_outstanding.clone())]);
+    report.row([
+        Cell::text("Paid during the month"),
+        Cell::Money(paid_this_month.unwrap_or_default()),
+    ]);
+    report.row([
+        Cell::text("Loss carried forward"),
+        Cell::Money(statement.loss_carried_forward.clone()),
+    ]);
+    report.row([
+        Cell::text("Advances outstanding"),
+        Cell::Money(statement.advance_outstanding.clone()),
+    ]);
 
     Ok(report)
 }

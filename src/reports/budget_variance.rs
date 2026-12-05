@@ -52,10 +52,22 @@ pub fn compare(period: Date, metric: Metric, budget: Decimal, actual: Option<Dec
         .map(|variance| (variance * Decimal::from(100) / budget.abs()).round(1));
     let favourable = variance.as_ref().map(|variance| {
         let zero = Decimal::default();
-        if metric.is_cost() { *variance <= zero } else { *variance >= zero }
+        if metric.is_cost() {
+            *variance <= zero
+        } else {
+            *variance >= zero
+        }
     });
 
-    Variance { period, metric, budget, actual, variance, variance_percent, favourable }
+    Variance {
+        period,
+        metric,
+        budget,
+        actual,
+        variance,
+        variance_percent,
+        favourable,
+    }
 }
 
 pub async fn build(budget: &Budget) -> laravel::Result<Report> {

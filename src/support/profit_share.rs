@@ -48,7 +48,11 @@ pub fn calculate(terms: &Terms, scope_profit: &Decimal, opening: &Balances) -> M
 
     let (profit_base, loss_carried_forward) = if terms.carries_losses_forward {
         let net = scope_profit - &opening.loss_carried_forward;
-        if net < zero { (zero.clone(), -net) } else { (net, zero.clone()) }
+        if net < zero {
+            (zero.clone(), -net)
+        } else {
+            (net, zero.clone())
+        }
     } else {
         (scope_profit.clone().max(zero.clone()), zero.clone())
     };
@@ -83,7 +87,10 @@ pub fn calculate(terms: &Terms, scope_profit: &Decimal, opening: &Balances) -> M
         advance_recovered,
         minimum_top_up,
         payout_due,
-        closing: Balances { loss_carried_forward, advance_outstanding },
+        closing: Balances {
+            loss_carried_forward,
+            advance_outstanding,
+        },
     }
 }
 

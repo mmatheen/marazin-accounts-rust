@@ -25,16 +25,25 @@ pub fn render(report: &Report) -> Vec<u8> {
     let mut pdf = Pdf::new();
     pdf.catalog(catalog).pages(tree);
     pdf.pages(tree).kids(page_ids.iter().copied()).count(pages.len() as i32);
-    pdf.type1_font(regular).base_font(Name(b"Helvetica")).encoding_predefined(Name(b"WinAnsiEncoding"));
-    pdf.type1_font(bold).base_font(Name(b"Helvetica-Bold")).encoding_predefined(Name(b"WinAnsiEncoding"));
+    pdf.type1_font(regular)
+        .base_font(Name(b"Helvetica"))
+        .encoding_predefined(Name(b"WinAnsiEncoding"));
+    pdf.type1_font(bold)
+        .base_font(Name(b"Helvetica-Bold"))
+        .encoding_predefined(Name(b"WinAnsiEncoding"));
 
     for (index, rows) in pages.iter().enumerate() {
         let page_id = page_ids[index];
         let content_id = Ref::new(page_id.get() + 1);
 
         let mut page = pdf.page(page_id);
-        page.parent(tree).media_box(Rect::new(0.0, 0.0, width, height)).contents(content_id);
-        page.resources().fonts().pair(Name(b"F1"), regular).pair(Name(b"F2"), bold);
+        page.parent(tree)
+            .media_box(Rect::new(0.0, 0.0, width, height))
+            .contents(content_id);
+        page.resources()
+            .fonts()
+            .pair(Name(b"F1"), regular)
+            .pair(Name(b"F2"), bold);
         page.finish();
 
         let mut content = Content::new();
@@ -56,7 +65,14 @@ pub fn render(report: &Report) -> Vec<u8> {
         }
 
         let footer = format!("Page {} of {}", index + 1, pages.len());
-        text(&mut content, false, 7.5, width - MARGIN - measure(&footer, 7.5), MARGIN / 2.0, &footer);
+        text(
+            &mut content,
+            false,
+            7.5,
+            width - MARGIN - measure(&footer, 7.5),
+            MARGIN / 2.0,
+            &footer,
+        );
 
         pdf.stream(content_id, &content.finish());
     }
@@ -65,7 +81,11 @@ pub fn render(report: &Report) -> Vec<u8> {
 }
 
 fn page_size(report: &Report) -> (f32, f32) {
-    if report.columns.len() > 5 { (842.0, 595.0) } else { (595.0, 842.0) }
+    if report.columns.len() > 5 {
+        (842.0, 595.0)
+    } else {
+        (595.0, 842.0)
+    }
 }
 
 fn column_widths(report: &Report, available: f32) -> Vec<f32> {
@@ -124,7 +144,14 @@ fn row(content: &mut Content, report: &Report, index: usize, widths: &[f32], y: 
     let right = MARGIN + widths.iter().sum::<f32>();
 
     if row.style == RowStyle::Section {
-        text(content, true, BODY_SIZE, MARGIN + CELL_PADDING, y - ROW_HEIGHT + 4.0, &row.cells[0].display());
+        text(
+            content,
+            true,
+            BODY_SIZE,
+            MARGIN + CELL_PADDING,
+            y - ROW_HEIGHT + 4.0,
+            &row.cells[0].display(),
+        );
         return y - ROW_HEIGHT;
     }
 
@@ -152,7 +179,12 @@ fn cell(content: &mut Content, bold: bool, value: &str, numeric: bool, x: f32, y
 
 fn text(content: &mut Content, bold: bool, size: f32, x: f32, y: f32, value: &str) {
     let font = if bold { Name(b"F2") } else { Name(b"F1") };
-    content.begin_text().set_font(font, size).next_line(x, y).show(Str(&latin1(value))).end_text();
+    content
+        .begin_text()
+        .set_font(font, size)
+        .next_line(x, y)
+        .show(Str(&latin1(value)))
+        .end_text();
 }
 
 fn rule(content: &mut Content, from: f32, to: f32, y: f32, weight: f32) {
@@ -185,7 +217,10 @@ fn latin1(value: &str) -> Vec<u8> {
             '•' => 0x95,
             '–' => 0x96,
             '—' => 0x97,
-            c => u8::try_from(u32::from(c)).ok().filter(|byte| !(0x80..0xA0).contains(byte)).unwrap_or(b'?'),
+            c => u8::try_from(u32::from(c))
+                .ok()
+                .filter(|byte| !(0x80..0xA0).contains(byte))
+                .unwrap_or(b'?'),
         })
         .collect()
 }
@@ -197,12 +232,11 @@ fn measure(value: &str, size: f32) -> f32 {
 
 fn glyph_width(c: char) -> u16 {
     const WIDTHS: [u16; 95] = [
-        278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556,
-        556, 556, 556, 556, 556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722,
-        722, 667, 611, 778, 722, 278, 500, 667, 556, 833, 722, 778, 667, 778, 722, 667, 611, 722,
-        667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556, 556, 500, 556, 556, 278, 556,
-        556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722, 500, 500,
-        500, 334, 260, 334, 584,
+        278, 278, 355, 556, 556, 889, 667, 191, 333, 333, 389, 584, 278, 333, 278, 278, 556, 556, 556, 556, 556, 556,
+        556, 556, 556, 556, 278, 278, 584, 584, 584, 556, 1015, 667, 667, 722, 722, 667, 611, 778, 722, 278, 500, 667,
+        556, 833, 722, 778, 667, 778, 722, 667, 611, 722, 667, 944, 667, 667, 611, 278, 278, 278, 469, 556, 333, 556,
+        556, 500, 556, 556, 278, 556, 556, 222, 222, 500, 222, 833, 556, 556, 556, 556, 333, 500, 278, 556, 500, 722,
+        500, 500, 500, 334, 260, 334, 584,
     ];
 
     match c as u32 {

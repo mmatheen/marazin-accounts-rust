@@ -95,10 +95,18 @@ impl InvestorAgreementPolicy {
     /// investor permissions in the agreement's unit.
     pub async fn view(user: &User, agreement: &InvestorAgreement) -> laravel::Result<Access> {
         if let Some(investor) = Investor::for_user(user).await? {
-            return Ok(if investor.id == agreement.investor_id { Access::allow() } else { Access::deny_as_not_found() });
+            return Ok(if investor.id == agreement.investor_id {
+                Access::allow()
+            } else {
+                Access::deny_as_not_found()
+            });
         }
 
-        Ok(access::allows(user, Module::Investors, Action::View, Some(agreement.business_unit_id)).await?.into())
+        Ok(
+            access::allows(user, Module::Investors, Action::View, Some(agreement.business_unit_id))
+                .await?
+                .into(),
+        )
     }
 
     pub async fn edit(user: &User, agreement: &InvestorAgreement) -> laravel::Result<bool> {

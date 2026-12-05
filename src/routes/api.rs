@@ -4,8 +4,8 @@ use serde_json::json;
 
 use crate::http::guards::ApiTokens;
 use crate::http::handlers::{
-    api_tokens, approval_decisions, approvals, budget_variance_exports, budgets, investor_agreements, investor_payouts,
-    investor_statement_exports, investor_statements, investors, my_investments, period_actuals,
+    api_tokens, approval_decisions, approvals, budget_variance_exports, budgets, devices, investor_agreements,
+    investor_payouts, investor_statement_exports, investor_statements, investors, my_investments, period_actuals,
 };
 
 pub fn routes(route: &mut Router) {
@@ -15,6 +15,8 @@ pub fn routes(route: &mut Router) {
 
     route.middleware(Authenticate::via::<ApiTokens>()).group(|route| {
         route.get("/me", api_tokens::me);
+        route.post("/devices", devices::store);
+        route.delete("/devices", devices::destroy);
 
         route.get("/approvals", approvals::index);
         route.post("/approvals/{id}/approve", approval_decisions::approve);
@@ -27,12 +29,27 @@ pub fn routes(route: &mut Router) {
         route.get("/investors/{investor}/agreements", investor_agreements::index);
         route.post("/investors/{investor}/agreements", investor_agreements::store);
         route.get("/investor-agreements/{investor_agreement}", investor_agreements::show);
-        route.get("/investor-agreements/{investor_agreement}/statements", investor_statements::index);
-        route.post("/investor-agreements/{investor_agreement}/statements", investor_statements::store);
-        route.get("/investor-agreements/{investor_agreement}/payouts", investor_payouts::index);
-        route.post("/investor-agreements/{investor_agreement}/payouts", investor_payouts::store);
+        route.get(
+            "/investor-agreements/{investor_agreement}/statements",
+            investor_statements::index,
+        );
+        route.post(
+            "/investor-agreements/{investor_agreement}/statements",
+            investor_statements::store,
+        );
+        route.get(
+            "/investor-agreements/{investor_agreement}/payouts",
+            investor_payouts::index,
+        );
+        route.post(
+            "/investor-agreements/{investor_agreement}/payouts",
+            investor_payouts::store,
+        );
         route.get("/investor-statements/{investor_statement}", investor_statements::show);
-        route.get("/investor-statements/{investor_statement}/export", investor_statement_exports::show);
+        route.get(
+            "/investor-statements/{investor_statement}/export",
+            investor_statement_exports::show,
+        );
         route.get("/my/investments", my_investments::index);
 
         route.get("/period-actuals", period_actuals::index);

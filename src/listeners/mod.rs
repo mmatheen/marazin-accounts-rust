@@ -1,3 +1,5 @@
+mod approval_alerts;
+
 use laravel::event::{Event, listener};
 
 use crate::events::{ApprovalAwaiting, ApprovalRejected};

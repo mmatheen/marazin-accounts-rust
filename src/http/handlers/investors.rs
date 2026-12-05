@@ -32,7 +32,11 @@ pub async fn store(
     user.authorize(InvestorPolicy::create, ()).await?;
 
     let investor = create!(Investor { ..input }).await?;
-    audit::record(Some(&user), Entry::new("investor.created", "investor", investor.id).after(&investor)).await?;
+    audit::record(
+        Some(&user),
+        Entry::new("investor.created", "investor", investor.id).after(&investor),
+    )
+    .await?;
 
     Ok(Created(investor))
 }

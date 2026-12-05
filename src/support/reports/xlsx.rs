@@ -15,7 +15,9 @@ pub fn render(report: &Report) -> laravel::Result<Vec<u8>> {
     let count = Format::new().set_num_format("#,##0");
 
     let mut row = 0;
-    sheet.write_string_with_format(row, 0, &report.title, &title).map_err(failed)?;
+    sheet
+        .write_string_with_format(row, 0, &report.title, &title)
+        .map_err(failed)?;
     for line in &report.details {
         row += 1;
         sheet.write_string(row, 0, line).map_err(failed)?;
@@ -23,7 +25,9 @@ pub fn render(report: &Report) -> laravel::Result<Vec<u8>> {
 
     row += 2;
     for (column, heading_text) in report.columns.iter().enumerate() {
-        sheet.write_string_with_format(row, column as u16, &heading_text.heading, &heading).map_err(failed)?;
+        sheet
+            .write_string_with_format(row, column as u16, &heading_text.heading, &heading)
+            .map_err(failed)?;
     }
     sheet.set_freeze_panes(row + 1, 0).map_err(failed)?;
 
@@ -38,19 +42,27 @@ pub fn render(report: &Report) -> laravel::Result<Vec<u8>> {
                 Cell::Percent(_) => &percent,
                 _ => &count,
             };
-            let format = if emphasis { &number_format.clone().set_bold() } else { number_format };
+            let format = if emphasis {
+                &number_format.clone().set_bold()
+            } else {
+                number_format
+            };
 
             match cell {
                 Cell::Empty => {}
                 Cell::Text(text) if emphasis => {
-                    sheet.write_string_with_format(row, column, text, &bold).map_err(failed)?;
+                    sheet
+                        .write_string_with_format(row, column, text, &bold)
+                        .map_err(failed)?;
                 }
                 Cell::Text(text) => {
                     sheet.write_string(row, column, text).map_err(failed)?;
                 }
                 Cell::Money(value) | Cell::Count(value) | Cell::Percent(value) => {
                     let value = value.to_f64().unwrap_or_default();
-                    sheet.write_number_with_format(row, column, value, format).map_err(failed)?;
+                    sheet
+                        .write_number_with_format(row, column, value, format)
+                        .map_err(failed)?;
                 }
             }
         }

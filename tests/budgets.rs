@@ -2,7 +2,9 @@ use app::models::{BusinessUnit, Role, RoleAssignment, User};
 use laravel::testing::prelude::*;
 
 async fn unit(code: &str) -> laravel::Result<BusinessUnit> {
-    Ok(BusinessUnit::first_where(BusinessUnit::code.eq(code)).await?.expect("seeded"))
+    Ok(BusinessUnit::first_where(BusinessUnit::code.eq(code))
+        .await?
+        .expect("seeded"))
 }
 
 async fn user_with_role(role: &str, unit: Option<u64>) -> laravel::Result<User> {
@@ -104,9 +106,20 @@ async fn budgets_are_limited_to_the_units_a_user_works_in(app: Application) -> l
         .as_u64()
         .unwrap();
 
-    app.get(format!("/api/budgets/{budget_id}")).acting_as(&software_accounts).await.assert_forbidden();
-    app.get("/api/budgets").acting_as(&software_accounts).await.assert_ok().assert_json_count_at("", 0);
-    app.post("/api/budgets").acting_as(&software_accounts).json(budget_json(academy.id)).await.assert_forbidden();
+    app.get(format!("/api/budgets/{budget_id}"))
+        .acting_as(&software_accounts)
+        .await
+        .assert_forbidden();
+    app.get("/api/budgets")
+        .acting_as(&software_accounts)
+        .await
+        .assert_ok()
+        .assert_json_count_at("", 0);
+    app.post("/api/budgets")
+        .acting_as(&software_accounts)
+        .json(budget_json(academy.id))
+        .await
+        .assert_forbidden();
     app.put("/api/period-actuals")
         .acting_as(&software_accounts)
         .json(json!({

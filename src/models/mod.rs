@@ -22,9 +22,7 @@ pub use budget::{Budget, BudgetPolicy};
 pub use budget_line::BudgetLine;
 pub use device::{Device, Platform};
 pub use investor::{Investor, InvestorFactory, InvestorPolicy};
-pub use investor_agreement::{
-    InvestorAgreement, InvestorAgreementPolicy, PayoutFrequency, ProfitBasis,
-};
+pub use investor_agreement::{InvestorAgreement, InvestorAgreementPolicy, PayoutFrequency, ProfitBasis};
 pub use investor_payout::InvestorPayout;
 pub use investor_statement::InvestorStatement;
 pub use organisation::{BusinessUnit, Location};

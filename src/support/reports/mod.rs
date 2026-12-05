@@ -5,8 +5,8 @@ mod pdf;
 mod xlsx;
 
 use laravel::http::Download;
-use laravel::prelude::Enum;
 use laravel::numeric::Decimal;
+use laravel::prelude::Enum;
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Serialize)]
@@ -57,7 +57,12 @@ pub enum Format {
 
 impl Report {
     pub fn new(title: impl Into<String>) -> Self {
-        Self { title: title.into(), details: Vec::new(), columns: Vec::new(), rows: Vec::new() }
+        Self {
+            title: title.into(),
+            details: Vec::new(),
+            columns: Vec::new(),
+            rows: Vec::new(),
+        }
     }
 
     pub fn detail(mut self, line: impl Into<String>) -> Self {
@@ -66,12 +71,18 @@ impl Report {
     }
 
     pub fn text_column(mut self, heading: impl Into<String>) -> Self {
-        self.columns.push(Column { heading: heading.into(), numeric: false });
+        self.columns.push(Column {
+            heading: heading.into(),
+            numeric: false,
+        });
         self
     }
 
     pub fn number_column(mut self, heading: impl Into<String>) -> Self {
-        self.columns.push(Column { heading: heading.into(), numeric: true });
+        self.columns.push(Column {
+            heading: heading.into(),
+            numeric: true,
+        });
         self
     }
 
@@ -173,7 +184,10 @@ mod tests {
 
     #[test]
     fn both_exports_produce_files() {
-        let mut report = Report::new("Test").detail("November 2026").text_column("Item").number_column("Amount");
+        let mut report = Report::new("Test")
+            .detail("November 2026")
+            .text_column("Item")
+            .number_column("Amount");
         report.row([Cell::text("Fees"), Cell::Money(d("1500"))]);
         report.total([Cell::text("Total"), Cell::Money(d("1500"))]);
 

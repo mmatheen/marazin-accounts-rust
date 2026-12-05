@@ -8,5 +8,11 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
         laravel::abort!(404);
     };
 
-    Ok(Json(investor.agreements().order_by(InvestorAgreement::starts_on).get().await?))
+    Ok(Json(
+        investor
+            .agreements()
+            .order_by(InvestorAgreement::starts_on)
+            .get()
+            .await?,
+    ))
 }

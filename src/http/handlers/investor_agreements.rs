@@ -64,7 +64,13 @@ pub async fn index(
 ) -> laravel::Result<Json<Vec<InvestorAgreement>>> {
     user.authorize(InvestorPolicy::view, &investor).await?;
 
-    Ok(Json(investor.agreements().order_by(InvestorAgreement::starts_on).get().await?))
+    Ok(Json(
+        investor
+            .agreements()
+            .order_by(InvestorAgreement::starts_on)
+            .get()
+            .await?,
+    ))
 }
 
 pub async fn store(
@@ -77,7 +83,11 @@ pub async fn store(
         laravel::validation::invalid!(scope_id => "A unit-wide agreement's scope must be its business unit.");
     }
 
-    let agreement = create!(InvestorAgreement { investor: &investor, ..input }).await?;
+    let agreement = create!(InvestorAgreement {
+        investor: &investor,
+        ..input
+    })
+    .await?;
     audit::record(
         Some(&user),
         Entry::new("investor_agreement.created", "investor_agreement", agreement.id)
@@ -99,5 +109,10 @@ pub async fn show(
     let payouts = agreement.payouts().order_by(InvestorPayout::paid_on).get().await?;
     let payable_balance = investor_statements::payable_balance(&agreement).await?;
 
-    Ok(Json(AgreementDetail { agreement, statements, payouts, payable_balance }))
+    Ok(Json(AgreementDetail {
+        agreement,
+        statements,
+        payouts,
+        payable_balance,
+    }))
 }

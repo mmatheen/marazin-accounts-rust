@@ -20,7 +20,9 @@ pub async fn index(
 ) -> laravel::Result<Json<Vec<InvestorStatement>>> {
     user.authorize(InvestorAgreementPolicy::view, &agreement).await?;
 
-    Ok(Json(agreement.statements().order_by(InvestorStatement::period).get().await?))
+    Ok(Json(
+        agreement.statements().order_by(InvestorStatement::period).get().await?,
+    ))
 }
 
 pub async fn store(

@@ -46,7 +46,9 @@ pub async fn index(
     Authenticated(user): Authenticated<User>,
     Query(filter): Query<ActualsFilter>,
 ) -> laravel::Result<Json<Vec<PeriodActual>>> {
-    let mut query = PeriodActual::query().order_by(PeriodActual::period).order_by(PeriodActual::id);
+    let mut query = PeriodActual::query()
+        .order_by(PeriodActual::period)
+        .order_by(PeriodActual::id);
 
     if let UnitAccess::Only(units) = access::units_for(&user, Module::Reports, Action::View).await? {
         query = query.filter(PeriodActual::business_unit_id.is_in(units));
@@ -114,4 +116,3 @@ pub async fn store(
 
     Ok(Json(saved))
 }
-
