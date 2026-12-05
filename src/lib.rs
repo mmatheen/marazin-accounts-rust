@@ -1,4 +1,7 @@
+pub mod access;
 mod app;
+pub mod approvals;
+pub mod audit;
 pub mod config;
 mod console;
 pub mod events;
