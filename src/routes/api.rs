@@ -17,6 +17,10 @@ pub fn routes(route: &mut Router) {
 
     route.post("/tokens", api_tokens::store);
     route.post("/payhere/notify", payhere_notifications::store);
+    route.post(
+        "/academy/payhere/notify",
+        crate::http::handlers::academy::payhere_notifications::store,
+    );
 
     route.middleware(Authenticate::via::<ApiTokens>()).group(|route| {
         route.get("/me", api_tokens::me);
@@ -106,5 +110,6 @@ pub fn routes(route: &mut Router) {
         route.get("/recurring-invoices", recurring_invoices::index);
         route.post("/recurring-invoices", recurring_invoices::store);
         route.patch("/recurring-invoices/{recurring_invoice}", recurring_invoices::update);
+        route.prefix("/academy").group(super::academy::routes);
     });
 }

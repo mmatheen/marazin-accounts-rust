@@ -1,3 +1,4 @@
+pub mod academy;
 mod account;
 mod api_token;
 mod approval;
