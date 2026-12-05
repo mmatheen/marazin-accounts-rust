@@ -9,6 +9,10 @@ publish = false
 [lib]
 name = "app"
 
+[workspace]
+members = [".", "crates/payroll-engine"]
+default-members = [".", "crates/payroll-engine"]
+
 [dependencies]
 laravel-rust = { version = "0.2", features = ["database-postgres", "redis", "sqs"] }
 mimalloc = "0.1"

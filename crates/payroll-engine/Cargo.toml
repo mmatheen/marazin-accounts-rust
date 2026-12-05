@@ -1,0 +1,12 @@
+[package]
+name = "payroll-engine"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+description = "Sri Lankan payroll calculation engine for Marazin (EPF, ETF, APIT, loans, attendance)"
+license = "UNLICENSED"
+publish = false
+
+[dependencies]
+rust_decimal = "1"
+rust_decimal_macros = "1"
