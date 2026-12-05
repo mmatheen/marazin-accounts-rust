@@ -450,3 +450,83 @@ async fn staff_in_both_units_get_one_payslip_from_each(app: Application) -> lara
     assert!(academy.apit.clone() + software.apit.clone() > dec(0));
     Ok(())
 }
+
+/// An approved payroll-channel payout of `cents` for a staff mentor who is this employee.
+async fn mentor_payout(employee_id: u64, through_on: &str, cents: i64) -> laravel::Result<i64> {
+    use laravel::db;
+    let employee = employee_id as i64;
+    let suffix = format!("{employee}-{through_on}-{cents}");
+    let empty = "{}";
+    let course = db::query!(
+        "INSERT INTO academy_courses (code, name, duration_months, fees, default_plan, created_at, updated_at)
+         VALUES ({suffix}, 'Course', 6, CAST({empty} AS jsonb), CAST({empty} AS jsonb), now(), now()) RETURNING id"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap();
+    let location = db::query!("SELECT id FROM locations ORDER BY id LIMIT 1")
+        .scalar::<i64>()
+        .await?
+        .unwrap();
+    let batch = db::query!(
+        "INSERT INTO academy_batches (course_id, code, location_id, starts_on, ends_on, revenue_months, created_at, updated_at)
+         VALUES ({course}, {suffix}, {location}, '2026-06-01', '2026-12-31', 6, now(), now()) RETURNING id"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap();
+    let mentor = db::query!(
+        "INSERT INTO academy_mentors (name, kind, employee_id, created_at, updated_at)
+         VALUES ('Mentor', 'staff', {employee}, now(), now()) RETURNING id"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap();
+    let assignment = db::query!(
+        "INSERT INTO academy_mentor_assignments (batch_id, mentor_id, model, timing, created_at, updated_at)
+         VALUES ({batch}, {mentor}, 'fixed', 'monthly', now(), now()) RETURNING id"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap();
+    let through: laravel::time::civil::Date = through_on.parse().unwrap();
+    Ok(db::query!(
+        "INSERT INTO academy_mentor_payouts (mentor_assignment_id, through_on, channel, earned_to_date_cents,
+           previously_paid_cents, gross_cents, refunds_deducted_cents, amount_cents, statement, approval_status,
+           created_at, updated_at)
+         VALUES ({assignment}, {through}, 'payroll', {cents}, 0, {cents}, 0, {cents}, CAST({empty} AS jsonb), 'approved', now(), now())
+         RETURNING id"
+    )
+    .scalar::<i64>()
+    .await?
+    .unwrap())
+}
+
+#[laravel::test]
+async fn academy_mentor_payouts_are_paid_through_the_run(app: Application) -> laravel::Result<()> {
+    use laravel::db;
+    let s = setup().await?;
+    let employee = hire(&app, &s, "1001", s.academy.id, 100_000).await;
+    let due = mentor_payout(employee.id, "2026-11-30", 2_500_000).await?;
+    let later = mentor_payout(employee.id, "2026-12-31", 700_000).await?;
+
+    let run = create_run(&app, &s, s.academy.id, json!({})).await;
+    run_through(&app, &s, run).await;
+
+    let payslip = Payslip::first_where(Payslip::employee_id.eq(employee.id))
+        .await?
+        .unwrap();
+    assert_eq!(payslip.gross_earnings, dec(125_000));
+    assert!(payslip.earnings.0.iter().any(|line| line.code == "MENTOR"));
+
+    let paid_on: Option<laravel::time::civil::Date> =
+        db::query!("SELECT paid_on FROM academy_mentor_payouts WHERE id = {due}")
+            .scalar()
+            .await?;
+    assert_eq!(paid_on, Some(PayrollRun::find_or_fail(run).await?.pay_date));
+    let unpaid = db::query!("SELECT paid_on IS NULL FROM academy_mentor_payouts WHERE id = {later}")
+        .scalar::<bool>()
+        .await?;
+    assert_eq!(unpaid, Some(true));
+    Ok(())
+}

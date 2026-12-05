@@ -39,6 +39,11 @@ is exported for Zoho Books (spec 4.6). Posting through `crate::actions::ledger` 
 Bonus, arrears and correction runs are off-cycle: they pay only the difference against what locked runs already paid
 for that month. A final settlement run pays a leaver up to their last working day and recovers loans in full.
 
+Academy staff-mentor payouts approved on the `payroll` channel are picked up by the mentor payout unit's regular run
+(or a leaver's final settlement) for the employee linked on `academy_mentors.employee_id`. Every approved, unpaid payout
+whose `through_on` falls on or before the end of the run's month is paid as a MENTOR earning. Locking the run sets the
+payout's `paid_on` to the run's pay date; `payroll_run_id` records which run paid it (`src/actions/payroll/mentor_payouts.rs`).
+
 Staff paid by both units have an employment in each. By default (`PAYROLL_MULTI_UNIT_POLICY=combined`) EPF and APIT
 are worked out on their combined pay, and each unit's run keeps only its share.
 
@@ -62,6 +67,7 @@ setting or one function, so changing it is local.
 | EPF/ETF/APIT return columns follow the paper forms | Input 14 | `actions/payroll/reports.rs` |
 | WhatsApp payslips are marked `whatsapp_pending` until a provider is chosen | Input 15 | `http/handlers/payroll/payslip_deliveries.rs` |
 | Loans are interest free, with no cap | Open decision 5 | `http/handlers/payroll/staff_loans.rs` |
+| Academy mentor payouts are paid by the MA unit's runs | Spec 5 | `PAYROLL_MENTOR_PAYOUT_UNIT` |
 | Variance flag at 10% change in net pay | Spec 4.5 | `PAYROLL_VARIANCE_THRESHOLD` |
 
 ## Not in this change

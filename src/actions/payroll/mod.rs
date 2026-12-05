@@ -4,6 +4,7 @@
 pub mod approvals;
 pub mod attendance;
 pub mod leave;
+pub mod mentor_payouts;
 pub mod outputs;
 pub mod reports;
 pub mod runs;

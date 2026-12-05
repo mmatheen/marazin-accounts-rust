@@ -19,7 +19,7 @@ use crate::models::{TransactionType, User};
 use crate::support::payroll::dates::each_day;
 use crate::support::payroll::money::{from_engine, to_engine, zero};
 
-use super::{attendance, leave};
+use super::{attendance, leave, mentor_payouts};
 
 /// Works out every payslip in a draft run with the payroll engine and replaces the run's previous draft figures.
 ///
@@ -42,6 +42,8 @@ pub async fn calculate(run: &mut PayrollRun, user: &User) -> laravel::Result<()>
     if unresolved > 0 {
         invalid!(run => format!("{unresolved} attendance days in this window still need approval before the run can be calculated."));
     }
+
+    mentor_payouts::claim(run, &employee_ids).await?;
 
     let book = Book::load().await?;
     let mut payslips = Vec::new();
@@ -192,6 +194,8 @@ pub async fn lock(run: &mut PayrollRun, user: &User) -> laravel::Result<()> {
             })
             .await?;
         }
+
+        mentor_payouts::mark_paid(run).await?;
 
         update!(run {
             status: RunStatus::Locked,
@@ -461,14 +465,20 @@ async fn variable_lines(
         }
     }
 
-    Ok(PayrollRunInput::query()
-        .filter(PayrollRunInput::payroll_run_id.is_in(run_ids))
+    let mut lines: Vec<engine::PayLine> = PayrollRunInput::query()
+        .filter(PayrollRunInput::payroll_run_id.is_in(run_ids.clone()))
         .filter(PayrollRunInput::employee_id.eq(employee.id))
         .get()
         .await?
         .iter()
         .map(|input| engine::PayLine::new(&input.component_code, to_engine(&input.amount)))
-        .collect())
+        .collect();
+
+    let mentor = mentor_payouts::amount(&run_ids, employee.id).await?;
+    if !mentor.is_zero() {
+        lines.push(engine::PayLine::new(mentor_payouts::COMPONENT, mentor));
+    }
+    Ok(lines)
 }
 
 async fn locked_run_ids(unit: u64, period: Date) -> laravel::Result<Vec<u64>> {
