@@ -5,7 +5,7 @@ use serde_json::json;
 use crate::http::guards::ApiTokens;
 use crate::http::handlers::{
     api_tokens, approval_decisions, approvals, budget_variance_exports, budgets, devices, investor_agreements,
-    investor_payouts, investor_statement_exports, investor_statements, investors, my_investments, period_actuals,
+    investor_payouts, investor_statement_exports, investor_statements, investors, my_investments, owner_dashboard, period_actuals,
 };
 
 pub fn routes(route: &mut Router) {
@@ -15,6 +15,7 @@ pub fn routes(route: &mut Router) {
 
     route.middleware(Authenticate::via::<ApiTokens>()).group(|route| {
         route.get("/me", api_tokens::me);
+        route.get("/dashboard", owner_dashboard::show);
         route.post("/devices", devices::store);
         route.delete("/devices", devices::destroy);
 
