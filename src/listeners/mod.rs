@@ -1,3 +1,4 @@
+pub mod academy;
 pub mod billing;
 pub mod ledger;
 mod payroll;

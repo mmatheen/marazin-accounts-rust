@@ -3,6 +3,7 @@ use laravel::prelude::*;
 use serde_json::json;
 
 use crate::http::guards::ApiTokens;
+use crate::http::handlers::academy::payhere_notifications;
 use crate::http::handlers::payroll::*;
 use crate::http::handlers::{
     account_ledgers, accounts, api_tokens, approval_decisions, approvals, client_payments, client_refunds,
@@ -15,6 +16,7 @@ pub fn routes(route: &mut Router) {
     route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
 
     route.post("/tokens", api_tokens::store);
+    route.post("/academy/payhere/notify", payhere_notifications::store);
 
     route.middleware(Authenticate::via::<ApiTokens>()).group(|route| {
         route.get("/me", api_tokens::me);
@@ -64,6 +66,7 @@ pub fn routes(route: &mut Router) {
         route.post("/recurring-invoices", recurring_invoices::store);
         route.patch("/recurring-invoices/{recurring_invoice}", recurring_invoices::update);
 
+        route.prefix("/academy").group(super::academy::routes);
         route.prefix("/payroll").group(payroll_routes);
     });
 }

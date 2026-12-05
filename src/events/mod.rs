@@ -31,3 +31,10 @@ pub struct InvoiceIssued {
 pub struct InvoiceOverdue {
     pub invoice_id: u64,
 }
+
+/// A student dropped out; their remaining balance is now flagged uncollectable (spec 5.2).
+#[derive(Event)]
+pub struct EnrolmentDropped {
+    pub enrolment_id: u64,
+    pub uncollectable_cents: i64,
+}

@@ -24,6 +24,9 @@ pub enum TransactionType {
     AttendanceCorrection,
     LeaveRequest,
     Quotation,
+    Commission,
+    MentorPayout,
+    MentorTimesheet,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Enum)]
