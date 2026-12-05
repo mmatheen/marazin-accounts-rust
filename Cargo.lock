@@ -2996,7 +2996,9 @@ dependencies = [
  "md-5 0.10.6",
  "mimalloc",
  "payroll-engine",
+ "pdf-writer",
  "rust_decimal",
+ "rust_xlsxwriter",
  "serde",
  "serde_json",
  "sha2",
@@ -3290,6 +3292,18 @@ version = "0.1.0"
 dependencies = [
  "rust_decimal",
  "rust_decimal_macros",
+]
+
+[[package]]
+name = "pdf-writer"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f5e456864a7a304047bff84977dc6fb162bd956475d40ba50b2dcecaada7f753"
+dependencies = [
+ "bitflags",
+ "itoa",
+ "memchr",
+ "ryu",
 ]
 
 [[package]]
@@ -3653,6 +3667,15 @@ checksum = "74a5a6f027e892c7a035c6fddb50435a1fbf5a734ffc0c2a9fed4d0221440519"
 dependencies = [
  "quote",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "rust_xlsxwriter"
+version = "0.105.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2eedbb371a442ed16337a70bcbe143a1a4a2ecea6b0339dd0a62aa763a10604a"
+dependencies = [
+ "zip",
 ]
 
 [[package]]

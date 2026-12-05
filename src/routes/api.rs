@@ -3,13 +3,14 @@ use laravel::prelude::*;
 use serde_json::json;
 
 use crate::http::guards::ApiTokens;
-use crate::http::handlers::academy::payhere_notifications;
 use crate::http::handlers::payroll::*;
 use crate::http::handlers::{
     account_ledgers, accounts, api_tokens, approval_decisions, approvals, bank_reconciliations, bank_rules,
     bank_statement_imports, bank_statement_line_matches, bank_statement_lines, bill_attachments, bill_submissions,
-    bills, client_payments, client_refunds, client_statements, clients, credit_notes, fund_transfers, invoice_issues,
-    invoice_voids, invoices, journal_entries, journal_entry_reversals, money_account_balances, money_accounts,
+    bills, budget_variance_exports, budgets, client_payments, client_refunds, client_statements, clients, credit_notes,
+    devices, financial_reports, fund_transfers, investor_agreements, investor_payouts, investor_statement_exports,
+    investor_statements, investors, invoice_issues, invoice_voids, invoices, journal_entries, journal_entry_reversals,
+    money_account_balances, money_accounts, my_investments, owner_dashboard, payhere_notifications, period_actuals,
     period_closes, petty_cash_counts, petty_cash_top_ups, petty_cash_vouchers, quotation_conversions,
     quotation_submissions, quotations, recurring_invoices, trial_balances, vendor_credits, vendor_payments, vendors,
     year_end_closes,
@@ -19,15 +20,59 @@ pub fn routes(route: &mut Router) {
     route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
 
     route.post("/tokens", api_tokens::store);
-    route.post("/academy/payhere/notify", payhere_notifications::store);
+    route.post("/payhere/notify", payhere_notifications::store);
+    route.post(
+        "/academy/payhere/notify",
+        crate::http::handlers::academy::payhere_notifications::store,
+    );
 
     route.middleware(Authenticate::via::<ApiTokens>()).group(|route| {
         route.get("/me", api_tokens::me);
+        route.get("/dashboard", owner_dashboard::show);
+        route.post("/devices", devices::store);
+        route.delete("/devices", devices::destroy);
 
         route.get("/approvals", approvals::index);
         route.post("/approvals/{id}/approve", approval_decisions::approve);
         route.post("/approvals/{id}/reject", approval_decisions::reject);
         route.post("/approvals/{id}/resubmit", approval_decisions::resubmit);
+
+        route.get("/investors", investors::index);
+        route.post("/investors", investors::store);
+        route.get("/investors/{investor}", investors::show);
+        route.get("/investors/{investor}/agreements", investor_agreements::index);
+        route.post("/investors/{investor}/agreements", investor_agreements::store);
+        route.get("/investor-agreements/{investor_agreement}", investor_agreements::show);
+        route.get(
+            "/investor-agreements/{investor_agreement}/statements",
+            investor_statements::index,
+        );
+        route.post(
+            "/investor-agreements/{investor_agreement}/statements",
+            investor_statements::store,
+        );
+        route.get(
+            "/investor-agreements/{investor_agreement}/payouts",
+            investor_payouts::index,
+        );
+        route.post(
+            "/investor-agreements/{investor_agreement}/payouts",
+            investor_payouts::store,
+        );
+        route.get("/investor-statements/{investor_statement}", investor_statements::show);
+        route.get(
+            "/investor-statements/{investor_statement}/export",
+            investor_statement_exports::show,
+        );
+        route.get("/my/investments", my_investments::index);
+
+        route.get("/period-actuals", period_actuals::index);
+        route.put("/period-actuals", period_actuals::store);
+
+        route.get("/budgets", budgets::index);
+        route.post("/budgets", budgets::store);
+        route.get("/budgets/{budget}", budgets::show);
+        route.get("/budgets/{budget}/export", budget_variance_exports::show);
 
         route.get("/accounts", accounts::index);
         route.post("/accounts", accounts::store);
@@ -41,6 +86,7 @@ pub fn routes(route: &mut Router) {
             journal_entry_reversals::store,
         );
         route.get("/trial-balance", trial_balances::show);
+        route.get("/financial-reports/{statement}", financial_reports::show);
         route.post("/period-closes", period_closes::store);
         route.delete("/period-closes/{ledger_period}", period_closes::destroy);
         route.post("/year-end-closes", year_end_closes::store);

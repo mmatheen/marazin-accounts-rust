@@ -1,0 +1,4 @@
+Invoice ID,Invoice Number,Invoice Date,Customer Name,Item Name,Item Total,Account
+460000000001001,INV-000101,2026-03-02,Fathima Rizna,Diploma in IT - Instalment 1,15000.00,Course Fees
+460000000001001,INV-000101,2026-03-02,Fathima Rizna,Registration fee,2500.00,Course Fees
+460000000001002,INV-000102,2026-03-05,"Perera, Nimal",Diploma in IT - Instalment 1,15000.00,Course Fees

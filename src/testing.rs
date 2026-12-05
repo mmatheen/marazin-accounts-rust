@@ -23,6 +23,9 @@ pub fn configure() -> ApplicationBuilder {
             ("SEARCH_ENGINE", "database"),
             ("SESSION_DRIVER", "memory"),
             ("SMS_SENDER", "log"),
+            ("SMS_GATEWAY_DRIVER", "log"),
+            ("WHATSAPP_DRIVER", "log"),
+            ("PUSH_DRIVER", "log"),
             ("WORKFLOW_STORE", "memory"),
         ])
         .refresh_database()
