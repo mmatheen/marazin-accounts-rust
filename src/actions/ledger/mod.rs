@@ -4,10 +4,12 @@
 mod balances;
 mod periods;
 mod posting;
+mod shares;
 
 pub use balances::{AccountBalance, BalanceFilter, LedgerLine, account_lines, trial_balance};
 pub use periods::{close_period, close_year, ensure_open, fiscal_year_start, reopen_period};
-pub use posting::{AccountRef, Line, Posting, draft, post, publish, reverse};
+pub use posting::{AccountRef, ForeignAmount, Line, Posting, account_for, draft, post, publish, reverse};
+pub use shares::proportional_lines;
 
 use laravel::errors::Status;
 use laravel::model::create;

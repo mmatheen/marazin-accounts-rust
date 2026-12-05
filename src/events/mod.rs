@@ -25,3 +25,15 @@ pub struct ApprovalAwaiting {
 pub struct OnlinePaymentReceived {
     pub online_payment_id: u64,
 }
+
+/// An invoice was issued; delivery by email or WhatsApp hooks in here.
+#[derive(Event)]
+pub struct InvoiceIssued {
+    pub invoice_id: u64,
+}
+
+/// An invoice is past its due date with money still owed; reminders hook in here.
+#[derive(Event)]
+pub struct InvoiceOverdue {
+    pub invoice_id: u64,
+}

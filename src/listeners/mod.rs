@@ -1,4 +1,5 @@
 mod approval_alerts;
+pub mod billing;
 pub mod ledger;
 
 use laravel::event::{Event, listener};

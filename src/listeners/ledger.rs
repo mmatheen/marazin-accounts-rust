@@ -17,7 +17,7 @@ pub async fn apply_approved_ledger_request(event: Event<ApprovalGranted>) -> lar
     };
     let requester = User::find(request.requested_by).await?;
 
-    db::transaction(async |_| match request.subject_type.as_str() {
+    Box::pin(db::transaction(async |_| match request.subject_type.as_str() {
         "journal_entry" => {
             let entry = ledger::publish(JournalEntry::find_or_fail(subject_id).await?).await?;
 
@@ -61,6 +61,6 @@ pub async fn apply_approved_ledger_request(event: Event<ApprovalGranted>) -> lar
             .map(drop)
         }
         _ => Ok(()),
-    })
+    }))
     .await
 }
