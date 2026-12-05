@@ -4,10 +4,13 @@ use serde_json::json;
 
 use crate::http::guards::ApiTokens;
 use crate::http::handlers::{
-    account_ledgers, accounts, api_tokens, approval_decisions, approvals, bill_attachments, bill_submissions, bills,
-    client_payments, client_refunds, client_statements, clients, credit_notes, invoice_issues, invoice_voids, invoices,
-    journal_entries, journal_entry_reversals, period_closes, quotation_conversions, quotation_submissions, quotations,
-    recurring_invoices, trial_balances, vendor_credits, vendor_payments, vendors, year_end_closes,
+    account_ledgers, accounts, api_tokens, approval_decisions, approvals, bank_reconciliations, bank_rules,
+    bank_statement_imports, bank_statement_line_matches, bank_statement_lines, bill_attachments, bill_submissions,
+    bills, client_payments, client_refunds, client_statements, clients, credit_notes, fund_transfers, invoice_issues,
+    invoice_voids, invoices, journal_entries, journal_entry_reversals, money_account_balances, money_accounts,
+    period_closes, petty_cash_counts, petty_cash_top_ups, petty_cash_vouchers, quotation_conversions,
+    quotation_submissions, quotations, recurring_invoices, trial_balances, vendor_credits, vendor_payments, vendors,
+    year_end_closes,
 };
 
 pub fn routes(route: &mut Router) {
@@ -75,5 +78,35 @@ pub fn routes(route: &mut Router) {
         route.post("/bills/{bill}/vendor-credits", vendor_credits::store);
         route.get("/vendor-payments", vendor_payments::index);
         route.post("/vendor-payments", vendor_payments::store);
+
+        route.get("/money-accounts", money_accounts::index);
+        route.post("/money-accounts", money_accounts::store);
+        route.get("/money-accounts/{money_account}", money_accounts::show);
+        route.patch("/money-accounts/{money_account}", money_accounts::update);
+        route.get("/money-accounts/{money_account}/balance", money_account_balances::show);
+        route.post("/money-accounts/{money_account}/top-ups", petty_cash_top_ups::store);
+        route.post("/money-accounts/{money_account}/vouchers", petty_cash_vouchers::store);
+        route.post("/money-accounts/{money_account}/counts", petty_cash_counts::store);
+        route.post(
+            "/money-accounts/{money_account}/statements",
+            bank_statement_imports::store,
+        );
+        route.get(
+            "/money-accounts/{money_account}/statement-lines",
+            bank_statement_lines::index,
+        );
+        route.post(
+            "/money-accounts/{money_account}/reconciliations",
+            bank_reconciliations::store,
+        );
+        route.post(
+            "/bank-statement-lines/{bank_statement_line}/match",
+            bank_statement_line_matches::store,
+        );
+        route.get("/bank-rules", bank_rules::index);
+        route.post("/bank-rules", bank_rules::store);
+        route.delete("/bank-rules/{bank_rule}", bank_rules::destroy);
+        route.get("/fund-transfers", fund_transfers::index);
+        route.post("/fund-transfers", fund_transfers::store);
     });
 }
