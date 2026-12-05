@@ -1,3 +1,7 @@
+pub mod billing;
+pub mod ledger;
+mod payroll;
+
 use laravel::event::{Event, listener};
 
 use crate::events::{ApprovalAwaiting, ApprovalRejected};
@@ -16,5 +20,3 @@ pub async fn log_awaiting_approval(event: Event<ApprovalAwaiting>) {
 pub async fn log_rejected_approval(event: Event<ApprovalRejected>) {
     tracing::info!(request = event.approval_request_id, reason = %event.reason, "Approval rejected");
 }
-
-mod payroll;

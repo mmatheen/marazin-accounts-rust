@@ -23,6 +23,7 @@ pub enum TransactionType {
     PeriodReopen,
     AttendanceCorrection,
     LeaveRequest,
+    Quotation,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Enum)]
