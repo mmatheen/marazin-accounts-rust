@@ -15,6 +15,7 @@ pub mod invoice_voids;
 pub mod invoices;
 pub mod journal_entries;
 pub mod journal_entry_reversals;
+pub mod payroll;
 pub mod period_closes;
 pub mod quotation_conversions;
 pub mod quotation_submissions;

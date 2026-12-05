@@ -1,6 +1,7 @@
 pub mod academy;
 pub mod billing;
 pub mod ledger;
+mod payroll;
 
 use laravel::event::{Event, listener};
 

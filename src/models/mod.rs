@@ -11,6 +11,7 @@ mod journal_entry;
 mod ledger_period;
 mod number_series;
 mod organisation;
+pub mod payroll;
 mod quotation;
 mod role;
 mod user;
