@@ -5,8 +5,8 @@ use app::actions::billing::{self, InvoiceDraft, LineInput};
 use app::actions::ledger::{self, AccountBalance, BalanceFilter, OpeningLine, RecurringDraft};
 use app::approvals;
 use app::models::{
-    Account, ApprovalRule, ApprovalRuleLevel, Basis, BusinessUnit, Client, Frequency, InvoiceType,
-    JournalTemplateLine, Location, RecurringJournalStatus, Role, RoleAssignment, TaxSetting, TransactionType, User,
+    Account, ApprovalRule, ApprovalRuleLevel, Basis, BusinessUnit, Client, Frequency, InvoiceType, JournalTemplateLine,
+    Location, RecurringJournalStatus, Role, RoleAssignment, TaxSetting, TransactionType, User,
 };
 use laravel::model::create;
 use laravel::numeric::Decimal;
@@ -14,11 +14,19 @@ use laravel::testing::prelude::*;
 use laravel::time::civil::date;
 
 async fn unit() -> u64 {
-    BusinessUnit::first_where(BusinessUnit::code.eq("SW")).await.unwrap().unwrap().id
+    BusinessUnit::first_where(BusinessUnit::code.eq("SW"))
+        .await
+        .unwrap()
+        .unwrap()
+        .id
 }
 
 async fn location() -> u64 {
-    Location::first_where(Location::name.eq("Online")).await.unwrap().unwrap().id
+    Location::first_where(Location::name.eq("Online"))
+        .await
+        .unwrap()
+        .unwrap()
+        .id
 }
 
 async fn id(code: &str) -> u64 {
@@ -26,9 +34,13 @@ async fn id(code: &str) -> u64 {
 }
 
 async fn balances(unit: u64) -> Vec<AccountBalance> {
-    ledger::trial_balance(&BalanceFilter::as_of(date(2027, 12, 31)).unit(unit).basis(Basis::Accrual))
-        .await
-        .unwrap()
+    ledger::trial_balance(
+        &BalanceFilter::as_of(date(2027, 12, 31))
+            .unit(unit)
+            .basis(Basis::Accrual),
+    )
+    .await
+    .unwrap()
 }
 
 fn balance(rows: &[AccountBalance], code: &str) -> i64 {
@@ -80,11 +92,17 @@ async fn recurring_journals_post_each_run_once_approved(_app: Application) -> la
         frequency: Frequency::Monthly,
         starts_on: date(2027, 4, 30),
         ends_on: Some(date(2027, 6, 30)),
-        lines: vec![template(id("5400").await, 150_000_00, 0), template(id("2100").await, 0, 150_000_00)],
+        lines: vec![
+            template(id("5400").await, 150_000_00, 0),
+            template(id("2100").await, 0, 150_000_00),
+        ],
     };
 
     let unbalanced = RecurringDraft {
-        lines: vec![template(id("5400").await, 10_00, 0), template(id("2100").await, 0, 9_00)],
+        lines: vec![
+            template(id("5400").await, 10_00, 0),
+            template(id("2100").await, 0, 9_00),
+        ],
         ..draft.clone()
     };
     assert!(ledger::create_recurring(&clerk, unbalanced).await.is_err());
@@ -159,7 +177,11 @@ async fn invoices_carry_vat_and_sscl_only_when_switched_on(_app: Application) ->
     };
     let location = location().await;
 
-    let untaxed = billing::create_invoice(InvoiceDraft { location_id: location, ..draft() }).await?;
+    let untaxed = billing::create_invoice(InvoiceDraft {
+        location_id: location,
+        ..draft()
+    })
+    .await?;
     assert_eq!((untaxed.tax_cents, untaxed.total_cents), (0, 100_000_00));
 
     create!(TaxSetting {
@@ -170,7 +192,11 @@ async fn invoices_carry_vat_and_sscl_only_when_switched_on(_app: Application) ->
         sscl_rate: "0.025".parse::<Decimal>().unwrap(),
     })
     .await?;
-    let taxed = billing::create_invoice(InvoiceDraft { location_id: location, ..draft() }).await?;
+    let taxed = billing::create_invoice(InvoiceDraft {
+        location_id: location,
+        ..draft()
+    })
+    .await?;
     // SSCL 2,500.00, then VAT 18% on 102,500.00 = 18,450.00.
     assert_eq!((taxed.tax_cents, taxed.total_cents), (20_950_00, 120_950_00));
 
@@ -188,7 +214,10 @@ async fn finance_sets_the_tax_switch_and_opening_balances(app: Application) -> l
     let clerk = User::factory().create().await?;
     create!(RoleAssignment {
         user_id: clerk.id,
-        role_id: Role::first_where(Role::name.eq("Accounts executive")).await?.unwrap().id,
+        role_id: Role::first_where(Role::name.eq("Accounts executive"))
+            .await?
+            .unwrap()
+            .id,
         business_unit_id: unit
     })
     .await?;
