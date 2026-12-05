@@ -1,3 +1,6 @@
+// Amounts are written as rupees_cents, e.g. 120_000_00...
+#![allow(clippy::inconsistent_digit_grouping)]
+
 use app::actions::billing::{self, Allocation, InvoiceDraft, LineInput, PaymentInput, QuotationDraft};
 use app::actions::ledger::{self, AccountBalance, BalanceFilter};
 use app::approvals;
