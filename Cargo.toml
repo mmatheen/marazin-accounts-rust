@@ -10,9 +10,13 @@ publish = false
 name = "app"
 
 [dependencies]
+csv = "1.4.0"
 hex = "0.4.3"
 laravel-rust = { version = "0.2", features = ["database-postgres", "redis", "sqs"] }
+md-5 = "0.11.0"
 mimalloc = "0.1"
+pdf-writer = "0.15.0"
+rust_xlsxwriter = "0.105.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11.3"
