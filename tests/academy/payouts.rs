@@ -58,7 +58,7 @@ async fn a_revenue_share_pays_on_net_collections_to_date(app: Application) {
 
     app.post(format!("/api/academy/mentor-payouts/{}/payment", first["id"]))
         .acting_as(&academy.admin)
-        .json(json!({ "bank_account_id": 1, "paid_on": "2027-02-01" }))
+        .json(json!({ "bank_account_id": academy.bank.id, "paid_on": "2027-02-01" }))
         .await
         .assert_ok();
     assert_eq!(balance("academy.mentor_payable", Basis::Accrual).await, 0);
@@ -131,7 +131,7 @@ async fn hourly_mentors_are_paid_for_approved_hours_and_staff_through_payroll(ap
 
     app.post(format!("/api/academy/mentor-payouts/{}/payment", payout["id"]))
         .acting_as(&academy.admin)
-        .json(json!({ "bank_account_id": 1, "paid_on": "2027-01-01" }))
+        .json(json!({ "bank_account_id": academy.bank.id, "paid_on": "2027-01-01" }))
         .await
         .assert_unprocessable();
 
@@ -209,7 +209,7 @@ async fn management_approves_the_final_commission(app: Application) {
 
     app.post(format!("/api/academy/commission-payouts/{commission_id}/payment"))
         .acting_as(&academy.admin)
-        .json(json!({ "bank_account_id": 1, "paid_on": "2027-02-05" }))
+        .json(json!({ "bank_account_id": academy.bank.id, "paid_on": "2027-02-05" }))
         .await
         .assert_ok();
 

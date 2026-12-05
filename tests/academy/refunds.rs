@@ -91,7 +91,7 @@ async fn a_cash_refund_waits_for_approval_and_the_approver_picks_who_bears_it(ap
 
     app.post(format!("/api/academy/refunds/{refund_id}/payment"))
         .acting_as(&academy.admin)
-        .json(json!({ "paid_on": "2027-01-10", "bank_account_id": 2 }))
+        .json(json!({ "paid_on": "2027-01-10", "bank_account_id": academy.bank.id }))
         .await
         .assert_ok()
         .assert_json(json!({ "settled_on": "2027-01-10" }));
@@ -99,7 +99,7 @@ async fn a_cash_refund_waits_for_approval_and_the_approver_picks_who_bears_it(ap
     let refund = Refund::find_or_fail(refund_id).await.unwrap();
     assert_eq!(refund.borne_by, Some(RefundBearer::Mentor));
     assert_eq!(balance("academy.refunds_payable", Basis::Accrual).await, 0);
-    assert_eq!(balance("academy.bank", Basis::Cash).await, 3_000_000);
+    assert_eq!(account_balance(academy.bank.account_id, Basis::Cash).await, 3_000_000);
     assert_eq!(balance("academy.course_revenue", Basis::Cash).await, -2_500_000);
 }
 

@@ -7,7 +7,7 @@ use laravel::validation::invalid;
 use super::enrolments::Billing;
 use super::installments::post_due;
 use super::ledger::{
-    self, Account, CASH_ON_HAND, COURSE_REVENUE, Journal, PASS_THROUGH, RECEIVABLES, STUDENT_CREDIT, UNDEPOSITED,
+    self, Account, CASH_ON_HAND, COURSE_REVENUE, Journal, PASS_THROUGH, PAYHERE_CLEARING, RECEIVABLES, STUDENT_CREDIT,
 };
 use super::numbering::{self, RECEIPT};
 use crate::audit::{self, Entry};
@@ -200,7 +200,7 @@ pub async fn record(user: Option<&User>, new: NewPayment) -> laravel::Result<Pay
 pub fn asset_for(payment: &Payment) -> Account {
     match (payment.method, payment.bank_account_id) {
         (PaymentMethod::Cash, _) => Account::Key(CASH_ON_HAND),
-        (PaymentMethod::Payhere, _) => Account::Key(UNDEPOSITED),
+        (PaymentMethod::Payhere, _) => Account::Key(PAYHERE_CLEARING),
         (PaymentMethod::StudentCredit, _) => Account::Key(STUDENT_CREDIT),
         (_, Some(bank)) => Account::Bank(bank),
         (_, None) => Account::Key(CASH_ON_HAND),
