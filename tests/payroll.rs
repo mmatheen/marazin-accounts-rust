@@ -1,0 +1,452 @@
+use app::models::payroll::ApprovalStatus;
+use app::models::payroll::{
+    AttendanceDay, DayStatus, Employee, LeaveRequest, PayrollRun, Payslip, RunStatus, SalaryRevision, StaffLoan,
+};
+use app::models::{BusinessUnit, Role, RoleAssignment, User};
+use laravel::http::client::Attachment;
+use laravel::model::create;
+use laravel::numeric::Decimal;
+use laravel::testing::prelude::*;
+
+struct Setup {
+    academy: BusinessUnit,
+    software: BusinessUnit,
+    officer: User,
+    finance: User,
+}
+
+/// A payroll officer for both units, and a Head of Finance who locks runs.
+async fn setup() -> laravel::Result<Setup> {
+    let academy = BusinessUnit::first_where(BusinessUnit::code.eq("MA")).await?.unwrap();
+    let software = BusinessUnit::first_where(BusinessUnit::code.eq("SW")).await?.unwrap();
+    let officer_role = Role::first_where(Role::name.eq("Payroll officer")).await?.unwrap();
+    let finance_role = Role::first_where(Role::name.eq("Head of Finance")).await?.unwrap();
+
+    let officer = User::factory().create().await?;
+    let finance = User::factory().create().await?;
+    for unit in [&academy, &software] {
+        create!(RoleAssignment {
+            user_id: officer.id,
+            role_id: officer_role.id,
+            business_unit_id: unit.id
+        })
+        .await?;
+        create!(RoleAssignment {
+            user_id: finance.id,
+            role_id: finance_role.id,
+            business_unit_id: unit.id
+        })
+        .await?;
+    }
+
+    Ok(Setup {
+        academy,
+        software,
+        officer,
+        finance,
+    })
+}
+
+/// Creates an employee through the API with an employment in `unit` and an approved basic salary.
+async fn hire(app: &Application, s: &Setup, employee_no: &str, unit: u64, basic: i64) -> Employee {
+    let employee = app
+        .post("/api/payroll/employees")
+        .acting_as(&s.officer)
+        .json(json!({
+            "employee_no": employee_no,
+            "full_name": format!("Staff {employee_no}"),
+            "nic": format!("19900000{employee_no}"),
+            "epf_number": employee_no,
+            "bank_name": "Bank of Ceylon",
+            "bank_code": "7010",
+            "branch_code": "001",
+            "account_number": format!("100{employee_no}"),
+            "email": format!("{employee_no}@example.com"),
+            "joined_on": "2026-01-01",
+            "attendance_device_user_id": employee_no,
+        }))
+        .await
+        .assert_created()
+        .json();
+    let employee_id = employee["id"].as_u64().unwrap();
+    employ(app, s, employee_id, unit, basic).await;
+    Employee::find_or_fail(employee_id).await.unwrap()
+}
+
+async fn employ(app: &Application, s: &Setup, employee_id: u64, unit: u64, basic: i64) {
+    let employment = app
+        .post(format!("/api/payroll/employees/{employee_id}/employments"))
+        .acting_as(&s.officer)
+        .json(json!({ "business_unit_id": unit, "designation": "Executive", "starts_on": "2026-01-01" }))
+        .await
+        .assert_created()
+        .json();
+
+    app.post(format!(
+        "/api/payroll/employments/{}/salary-revisions",
+        employment["id"]
+    ))
+    .acting_as(&s.officer)
+    .json(json!({
+        "effective_from": "2026-01-01",
+        "lines": [{ "component": "BASIC", "amount": basic.to_string() }],
+        "reason": "Starting salary",
+    }))
+    .await
+    .assert_created();
+}
+
+async fn create_run(app: &Application, s: &Setup, unit: u64, extra: serde_json::Value) -> u64 {
+    let mut body = json!({ "business_unit_id": unit, "period": "2026-11" });
+    body.as_object_mut().unwrap().extend(extra.as_object().unwrap().clone());
+    let run = app
+        .post("/api/payroll/payroll-runs")
+        .acting_as(&s.officer)
+        .json(body)
+        .await
+        .assert_created()
+        .json();
+    run["id"].as_u64().unwrap()
+}
+
+/// Calculate, submit (no approval rule, so it is approved at once) and lock.
+async fn run_through(app: &Application, s: &Setup, run: u64) {
+    app.post(format!("/api/payroll/payroll-runs/{run}/calculation"))
+        .acting_as(&s.officer)
+        .json(json!({}))
+        .await
+        .assert_ok();
+    app.post(format!("/api/payroll/payroll-runs/{run}/submission"))
+        .acting_as(&s.officer)
+        .json(json!({}))
+        .await
+        .assert_ok();
+    app.post(format!("/api/payroll/payroll-runs/{run}/lock"))
+        .acting_as(&s.finance)
+        .json(json!({}))
+        .await
+        .assert_ok();
+}
+
+fn dec(value: i64) -> Decimal {
+    Decimal::from(value)
+}
+
+#[laravel::test]
+async fn salary_revisions_without_an_approval_rule_take_effect_at_once(app: Application) -> laravel::Result<()> {
+    let s = setup().await?;
+    hire(&app, &s, "1001", s.academy.id, 100_000).await;
+
+    let revision = SalaryRevision::query().first_or_fail().await?;
+    assert_eq!(revision.status, ApprovalStatus::Approved);
+    assert!(revision.approval_request_id.is_some());
+    Ok(())
+}
+
+#[laravel::test]
+async fn only_payroll_staff_can_see_employees(app: Application) -> laravel::Result<()> {
+    let s = setup().await?;
+    hire(&app, &s, "1001", s.academy.id, 100_000).await;
+    let stranger = User::factory().create().await?;
+
+    app.get("/api/payroll/employees")
+        .acting_as(&stranger)
+        .header("accept", "application/json")
+        .await
+        .assert_forbidden();
+    app.get("/api/payroll/employees")
+        .acting_as(&s.officer)
+        .header("accept", "application/json")
+        .await
+        .assert_ok()
+        .assert_json_count(1);
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_regular_run_pays_epf_and_produces_every_output(app: Application) -> laravel::Result<()> {
+    let s = setup().await?;
+    let employee = hire(&app, &s, "1001", s.academy.id, 100_000).await;
+    let run = create_run(&app, &s, s.academy.id, json!({})).await;
+    run_through(&app, &s, run).await;
+
+    let payroll_run = PayrollRun::find_or_fail(run).await?;
+    assert_eq!(payroll_run.status, RunStatus::Locked);
+
+    let payslip = Payslip::first_where(Payslip::employee_id.eq(employee.id))
+        .await?
+        .unwrap();
+    assert_eq!(payslip.gross_earnings, dec(100_000));
+    assert_eq!(payslip.epf_employee, dec(8_000));
+    assert_eq!(payslip.epf_employer, dec(12_000));
+    assert_eq!(payslip.etf, dec(3_000));
+    assert_eq!(payslip.apit, dec(0));
+    assert_eq!(payslip.net_pay, dec(92_000));
+
+    let pdf = app
+        .get(format!("/api/payroll/payslips/{}/pdf", payslip.id))
+        .acting_as(&s.officer)
+        .await;
+    pdf.assert_ok();
+    assert!(pdf.text().starts_with("%PDF"));
+
+    let bank = app
+        .get(format!("/api/payroll/payroll-runs/{run}/bank-file"))
+        .acting_as(&s.officer)
+        .await;
+    bank.assert_ok();
+    assert!(bank.text().contains("1001001"), "bank file: {}", bank.text());
+
+    let journal = app
+        .get(format!("/api/payroll/payroll-runs/{run}/journal"))
+        .acting_as(&s.officer)
+        .header("accept", "application/json")
+        .await
+        .assert_ok()
+        .json();
+    let (mut debits, mut credits) = (0.0, 0.0);
+    for line in journal.as_array().unwrap() {
+        debits += line["debit"].as_str().unwrap_or("0").parse::<f64>().unwrap();
+        credits += line["credit"].as_str().unwrap_or("0").parse::<f64>().unwrap();
+    }
+    assert!(debits > 0.0);
+    assert_eq!(debits, credits, "journal: {journal}");
+
+    let epf = app
+        .get("/api/payroll/returns/epf?period=2026-11")
+        .acting_as(&s.officer)
+        .header("accept", "application/json")
+        .await
+        .assert_ok()
+        .json();
+    assert_eq!(epf["rows"].as_array().unwrap().len(), 1, "epf: {epf}");
+
+    app.get("/api/payroll/returns/epf?period=2026-11&format=csv")
+        .acting_as(&s.officer)
+        .await
+        .assert_ok();
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_payroll_officer_cannot_lock_a_run(app: Application) -> laravel::Result<()> {
+    let s = setup().await?;
+    hire(&app, &s, "1001", s.academy.id, 100_000).await;
+    let run = create_run(&app, &s, s.academy.id, json!({})).await;
+    app.post(format!("/api/payroll/payroll-runs/{run}/calculation"))
+        .acting_as(&s.officer)
+        .json(json!({}))
+        .await
+        .assert_ok();
+    app.post(format!("/api/payroll/payroll-runs/{run}/submission"))
+        .acting_as(&s.officer)
+        .json(json!({}))
+        .await
+        .assert_ok();
+
+    app.post(format!("/api/payroll/payroll-runs/{run}/lock"))
+        .acting_as(&s.officer)
+        .json(json!({}))
+        .await
+        .assert_forbidden();
+    Ok(())
+}
+
+#[laravel::test]
+async fn unresolved_attendance_exceptions_block_calculation(app: Application) -> laravel::Result<()> {
+    let s = setup().await?;
+    hire(&app, &s, "1001", s.academy.id, 100_000).await;
+
+    // A Monday with a single punch is a missed punch.
+    let file = "1001\t2026-11-02 08:20:00\t1\t0\n";
+    app.post("/api/payroll/attendance-imports")
+        .acting_as(&s.officer)
+        .header("accept", "application/json")
+        .attach(
+            "file",
+            Attachment::from_data(file.as_bytes().to_vec(), "device_attlog.dat"),
+        )
+        .await
+        .assert_created();
+
+    let day = AttendanceDay::query().first_or_fail().await?;
+    assert_eq!(day.approval_status, ApprovalStatus::Pending);
+
+    let run = create_run(&app, &s, s.academy.id, json!({})).await;
+    app.post(format!("/api/payroll/payroll-runs/{run}/calculation"))
+        .acting_as(&s.officer)
+        .json(json!({}))
+        .await
+        .assert_unprocessable();
+
+    // Correcting the day sends it for approval; with no rule it is approved at once.
+    app.patch(format!("/api/payroll/attendance-days/{}", day.id))
+        .acting_as(&s.officer)
+        .json(json!({ "status": "present", "first_in": "08:20:00", "last_out": "17:05:00", "reason": "Forgot to punch out" }))
+        .await
+        .assert_ok();
+    let day = AttendanceDay::find_or_fail(day.id).await?;
+    assert_eq!(day.status, DayStatus::Present);
+    assert_eq!(day.approval_status, ApprovalStatus::Approved);
+
+    app.post(format!("/api/payroll/payroll-runs/{run}/calculation"))
+        .acting_as(&s.officer)
+        .json(json!({}))
+        .await
+        .assert_ok();
+    Ok(())
+}
+
+#[laravel::test]
+async fn approved_leave_marks_attendance_and_uses_the_balance(app: Application) -> laravel::Result<()> {
+    let s = setup().await?;
+    let employee = hire(&app, &s, "1001", s.academy.id, 100_000).await;
+    let annual = app
+        .get("/api/payroll/leave-types")
+        .acting_as(&s.officer)
+        .header("accept", "application/json")
+        .await
+        .json();
+    let annual_id = annual
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|t| t["code"] == "ANNUAL")
+        .unwrap()["id"]
+        .as_u64()
+        .unwrap();
+
+    app.post("/api/payroll/leave-requests")
+        .acting_as(&s.officer)
+        .json(json!({
+            "employee_id": employee.id,
+            "leave_type_id": annual_id,
+            "starts_on": "2026-11-03",
+            "ends_on": "2026-11-04",
+            "days": "2",
+            "reason": "Family event",
+        }))
+        .await
+        .assert_created();
+
+    let request = LeaveRequest::query().first_or_fail().await?;
+    assert_eq!(request.status, ApprovalStatus::Approved);
+
+    // No punches on those days: building attendance marks them as leave rather than absent.
+    app.post("/api/payroll/attendance-builds")
+        .acting_as(&s.officer)
+        .json(json!({ "from": "2026-11-03", "to": "2026-11-04", "employee_id": employee.id }))
+        .await
+        .assert_ok();
+    let days = AttendanceDay::query()
+        .filter(AttendanceDay::employee_id.eq(employee.id))
+        .get()
+        .await?;
+    assert_eq!(days.len(), 2);
+    assert!(days.iter().all(|d| d.status == DayStatus::Leave));
+
+    let balance = app
+        .get(format!(
+            "/api/payroll/employees/{}/leave-balance?year=2026",
+            employee.id
+        ))
+        .acting_as(&s.officer)
+        .header("accept", "application/json")
+        .await
+        .assert_ok()
+        .json();
+    let annual = balance
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|b| b["leave_type"] == "ANNUAL")
+        .unwrap()
+        .clone();
+    assert_eq!(
+        annual["taken"].as_str().unwrap().parse::<f64>().unwrap(),
+        2.0,
+        "balance: {balance}"
+    );
+    Ok(())
+}
+
+#[laravel::test]
+async fn locking_a_run_recovers_loan_instalments(app: Application) -> laravel::Result<()> {
+    let s = setup().await?;
+    let employee = hire(&app, &s, "1001", s.academy.id, 100_000).await;
+    app.post("/api/payroll/staff-loans")
+        .acting_as(&s.officer)
+        .json(json!({
+            "employee_id": employee.id,
+            "business_unit_id": s.academy.id,
+            "kind": "loan",
+            "amount": "30000",
+            "instalment": "10000",
+            "recover_from": "2026-11-01",
+            "reason": "Medical",
+        }))
+        .await
+        .assert_created();
+
+    let run = create_run(&app, &s, s.academy.id, json!({})).await;
+    run_through(&app, &s, run).await;
+
+    let loan = StaffLoan::query().first_or_fail().await?;
+    assert_eq!(loan.balance, dec(20_000));
+    let payslip = Payslip::first_where(Payslip::employee_id.eq(employee.id))
+        .await?
+        .unwrap();
+    assert_eq!(payslip.net_pay, dec(82_000));
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_bonus_run_pays_only_the_bonus(app: Application) -> laravel::Result<()> {
+    let s = setup().await?;
+    let employee = hire(&app, &s, "1001", s.academy.id, 100_000).await;
+    let regular = create_run(&app, &s, s.academy.id, json!({})).await;
+    run_through(&app, &s, regular).await;
+
+    let bonus = create_run(&app, &s, s.academy.id, json!({ "kind": "bonus" })).await;
+    app.post(format!("/api/payroll/payroll-runs/{bonus}/inputs"))
+        .acting_as(&s.officer)
+        .json(json!({ "employee_id": employee.id, "component_code": "BONUS", "amount": "50000" }))
+        .await
+        .assert_ok();
+    run_through(&app, &s, bonus).await;
+
+    let payslip = Payslip::query()
+        .filter(Payslip::payroll_run_id.eq(bonus))
+        .first_or_fail()
+        .await?;
+    assert_eq!(payslip.gross_earnings, dec(50_000));
+    Ok(())
+}
+
+#[laravel::test]
+async fn staff_in_both_units_get_one_payslip_from_each(app: Application) -> laravel::Result<()> {
+    let s = setup().await?;
+    let employee = hire(&app, &s, "1001", s.academy.id, 100_000).await;
+    employ(&app, &s, employee.id, s.software.id, 60_000).await;
+
+    let academy_run = create_run(&app, &s, s.academy.id, json!({})).await;
+    let software_run = create_run(&app, &s, s.software.id, json!({})).await;
+    run_through(&app, &s, academy_run).await;
+    run_through(&app, &s, software_run).await;
+
+    let academy = Payslip::query()
+        .filter(Payslip::payroll_run_id.eq(academy_run))
+        .first_or_fail()
+        .await?;
+    let software = Payslip::query()
+        .filter(Payslip::payroll_run_id.eq(software_run))
+        .first_or_fail()
+        .await?;
+    assert_eq!(academy.gross_earnings, dec(100_000));
+    assert_eq!(software.gross_earnings, dec(60_000));
+    assert_eq!(academy.epf_employee, dec(8_000));
+    assert_eq!(software.epf_employee, dec(4_800));
+    // Combined pay of 160,000 is over the 150,000 relief, so APIT applies across the two units.
+    assert!(academy.apit.clone() + software.apit.clone() > dec(0));
+    Ok(())
+}

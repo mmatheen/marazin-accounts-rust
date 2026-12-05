@@ -2882,6 +2882,8 @@ dependencies = [
  "hex",
  "laravel-rust",
  "mimalloc",
+ "payroll-engine",
+ "rust_decimal",
  "serde",
  "serde_json",
  "sha2",

@@ -2,6 +2,7 @@ mod api_token;
 mod approval;
 mod audit_log;
 mod organisation;
+pub mod payroll;
 mod role;
 mod user;
 
