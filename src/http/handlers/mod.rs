@@ -1,3 +1,4 @@
+pub mod academy;
 pub mod account_ledgers;
 pub mod accounts;
 pub mod api_tokens;
