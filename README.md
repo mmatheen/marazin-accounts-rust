@@ -32,3 +32,7 @@ Please review [our security policy](https://github.com/laravel/rust/security/pol
 ## License
 
 Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+
+## Payroll engine
+
+`crates/payroll-engine` is the Sri Lankan payroll calculation engine (EPF/ETF, APIT, no-pay, late, OT, leave, loans and advances, staff paid by both business units). It is pure calculation with no database or HTTP, and the app calls it. Run its tests with `cargo test -p payroll-engine`. Open assumptions from the spec's section 9 are listed in `crates/payroll-engine/ASSUMPTIONS.md`.
