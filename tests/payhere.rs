@@ -5,7 +5,10 @@ use laravel::testing::prelude::*;
 
 fn app_with_payhere() -> Application {
     app::testing::configure()
-        .with_envs([("PAYHERE_MERCHANT_ID", "1211149"), ("PAYHERE_MERCHANT_SECRET", "secret")])
+        .with_envs([
+            ("PAYHERE_MERCHANT_ID", "1211149"),
+            ("PAYHERE_MERCHANT_SECRET", "secret"),
+        ])
         .create()
 }
 
@@ -27,7 +30,10 @@ fn notification(status_code: &str, amount: &str) -> Vec<(&'static str, String)> 
 async fn a_genuine_payment_is_stored_and_announced(app: Application) -> laravel::Result<()> {
     let events = event::fake();
 
-    app.post("/api/payhere/notify").form(notification("2", "15000.00")).await.assert_ok();
+    app.post("/api/payhere/notify")
+        .form(notification("2", "15000.00"))
+        .await
+        .assert_ok();
 
     app.assert_database_has(
         "online_payments",
@@ -45,7 +51,10 @@ async fn a_tampered_amount_is_rejected(app: Application) -> laravel::Result<()> 
     let mut tampered = notification("2", "15000.00");
     tampered[3].1 = "150.00".into();
 
-    app.post("/api/payhere/notify").form(tampered).await.assert_bad_request();
+    app.post("/api/payhere/notify")
+        .form(tampered)
+        .await
+        .assert_bad_request();
 
     app.assert_database_count("online_payments", 0).await;
     events.assert_not_dispatched::<OnlinePaymentReceived>();
@@ -57,9 +66,13 @@ async fn a_tampered_amount_is_rejected(app: Application) -> laravel::Result<()> 
 async fn a_failed_payment_is_recorded_without_announcing_it(app: Application) -> laravel::Result<()> {
     let events = event::fake();
 
-    app.post("/api/payhere/notify").form(notification("-2", "15000.00")).await.assert_ok();
+    app.post("/api/payhere/notify")
+        .form(notification("-2", "15000.00"))
+        .await
+        .assert_ok();
 
-    app.assert_database_has("online_payments", json!({ "order_id": "INV-77", "status": "failed" })).await;
+    app.assert_database_has("online_payments", json!({ "order_id": "INV-77", "status": "failed" }))
+        .await;
     events.assert_not_dispatched::<OnlinePaymentReceived>();
 
     Ok(())

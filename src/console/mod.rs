@@ -1,4 +1,5 @@
 mod inspire;
+mod zoho_import;
 
 use laravel::schedule::{self, Schedule};
 

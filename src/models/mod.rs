@@ -13,6 +13,7 @@ mod organisation;
 mod period_actual;
 mod role;
 mod user;
+mod zoho;
 
 pub use api_token::ApiToken;
 pub use approval::{
@@ -31,3 +32,4 @@ pub use organisation::{BusinessUnit, Location};
 pub use period_actual::{Metric, PeriodActual, ScopeType, month_of};
 pub use role::{Action, Module, Role, RoleAssignment, RolePermission};
 pub use user::{User, UserFactory};
+pub use zoho::{ZohoAccountMapping, ZohoRecord};

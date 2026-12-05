@@ -22,11 +22,20 @@ async fn owners_see_month_to_date_figures_for_their_units(app: Application) -> l
 
     let owner = User::factory().create().await?;
     let management = Role::first_where(Role::name.eq("Management")).await?.unwrap();
-    create!(RoleAssignment { user_id: owner.id, role_id: management.id }).await?;
+    create!(RoleAssignment {
+        user_id: owner.id,
+        role_id: management.id
+    })
+    .await?;
 
     let academy_accounts = User::factory().create().await?;
     let accounts = Role::first_where(Role::name.eq("Accounts executive")).await?.unwrap();
-    create!(RoleAssignment { user_id: academy_accounts.id, role_id: accounts.id, business_unit_id: academy.id }).await?;
+    create!(RoleAssignment {
+        user_id: academy_accounts.id,
+        role_id: accounts.id,
+        business_unit_id: academy.id
+    })
+    .await?;
 
     app.get("/api/dashboard")
         .acting_as(&owner)

@@ -36,7 +36,13 @@ pub async fn show(Authenticated(user): Authenticated<User>) -> laravel::Result<J
 
     let units = match access::units_for(&user, Module::Reports, Action::View).await? {
         UnitAccess::All => BusinessUnit::query().order_by(BusinessUnit::code).get().await?,
-        UnitAccess::Only(ids) => BusinessUnit::query().filter(BusinessUnit::id.is_in(ids)).order_by(BusinessUnit::code).get().await?,
+        UnitAccess::Only(ids) => {
+            BusinessUnit::query()
+                .filter(BusinessUnit::id.is_in(ids))
+                .order_by(BusinessUnit::code)
+                .get()
+                .await?
+        }
     };
 
     let actuals = PeriodActual::query()
@@ -45,7 +51,10 @@ pub async fn show(Authenticated(user): Authenticated<User>) -> laravel::Result<J
         .get()
         .await?;
     let figure = |unit: u64, metric: Metric| {
-        actuals.iter().find(|actual| actual.scope_id == unit && actual.metric == metric).map(|actual| actual.amount.clone())
+        actuals
+            .iter()
+            .find(|actual| actual.scope_id == unit && actual.metric == metric)
+            .map(|actual| actual.amount.clone())
     };
 
     let units = units

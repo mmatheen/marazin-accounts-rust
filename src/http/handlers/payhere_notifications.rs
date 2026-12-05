@@ -67,7 +67,11 @@ pub async fn store(config: Section<PayHere>, Valid(input): Valid<Notification>) 
     .await?;
 
     if status == PaymentStatus::Success {
-        OnlinePaymentReceived { online_payment_id: payment.id }.dispatch().await?;
+        OnlinePaymentReceived {
+            online_payment_id: payment.id,
+        }
+        .dispatch()
+        .await?;
     }
 
     Ok(StatusCode::OK)

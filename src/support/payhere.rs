@@ -22,7 +22,10 @@ pub struct Checkout {
 pub fn checkout(config: &PayHere, order_id: &str, amount: &Decimal, currency: &str) -> laravel::Result<Checkout> {
     let (merchant_id, secret) = credentials(config)?;
     let amount = amount.round(2).with_scale(2).to_string();
-    let hash = upper_md5(&format!("{merchant_id}{order_id}{amount}{currency}{}", upper_md5(secret)));
+    let hash = upper_md5(&format!(
+        "{merchant_id}{order_id}{amount}{currency}{}",
+        upper_md5(secret)
+    ));
 
     Ok(Checkout {
         action: if config.sandbox {
@@ -51,7 +54,10 @@ pub fn is_genuine(
     let Ok((expected_merchant, secret)) = credentials(config) else {
         return false;
     };
-    let expected = upper_md5(&format!("{merchant_id}{order_id}{amount}{currency}{status_code}{}", upper_md5(secret)));
+    let expected = upper_md5(&format!(
+        "{merchant_id}{order_id}{amount}{currency}{status_code}{}",
+        upper_md5(secret)
+    ));
 
     merchant_id == expected_merchant && expected.as_bytes() == md5sig.as_bytes()
 }
@@ -70,7 +76,9 @@ pub fn status(code: &str) -> Option<PaymentStatus> {
 fn credentials(config: &PayHere) -> laravel::Result<(&str, &str)> {
     match (&config.merchant_id, &config.merchant_secret) {
         (Some(id), Some(secret)) => Ok((id, secret)),
-        _ => Err(laravel::Error::msg("PAYHERE_MERCHANT_ID and PAYHERE_MERCHANT_SECRET must be set")),
+        _ => Err(laravel::Error::msg(
+            "PAYHERE_MERCHANT_ID and PAYHERE_MERCHANT_SECRET must be set",
+        )),
     }
 }
 
@@ -83,7 +91,11 @@ mod tests {
     use super::*;
 
     fn config() -> PayHere {
-        PayHere { merchant_id: Some("1211149".into()), merchant_secret: Some("secret".into()), sandbox: true }
+        PayHere {
+            merchant_id: Some("1211149".into()),
+            merchant_secret: Some("secret".into()),
+            sandbox: true,
+        }
     }
 
     #[test]
@@ -91,7 +103,10 @@ mod tests {
         let checkout = checkout(&config(), "INV-1", &"1500".parse().unwrap(), "LKR").unwrap();
 
         assert_eq!(checkout.amount, "1500.00");
-        assert_eq!(checkout.hash, upper_md5(&format!("1211149INV-11500.00LKR{}", upper_md5("secret"))));
+        assert_eq!(
+            checkout.hash,
+            upper_md5(&format!("1211149INV-11500.00LKR{}", upper_md5("secret")))
+        );
         assert_eq!(checkout.action, "https://sandbox.payhere.lk/pay/checkout");
     }
 
