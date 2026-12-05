@@ -1,3 +1,4 @@
+pub mod billing;
 pub mod ledger;
 
 use laravel::event::{Event, listener};

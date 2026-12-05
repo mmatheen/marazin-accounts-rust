@@ -194,11 +194,11 @@ impl Line {
         self
     }
 
-    fn is_one_sided(&self) -> bool {
+    pub fn is_one_sided(&self) -> bool {
         (self.debit_cents > 0 && self.credit_cents == 0) || (self.credit_cents > 0 && self.debit_cents == 0)
     }
 
-    fn reversed(&self) -> Self {
+    pub fn reversed(&self) -> Self {
         Self {
             debit_cents: self.credit_cents,
             credit_cents: self.debit_cents,
@@ -212,7 +212,8 @@ impl Line {
 pub async fn post(posting: Posting) -> laravel::Result<JournalEntry> {
     posting.check_balanced()?;
 
-    db::transaction(async |_| {
+    // Boxed so callers several transactions deep don't carry this future on their stack...
+    Box::pin(db::transaction(async |_| {
         if let Some(existing) = existing_entry(&posting).await? {
             return Ok(existing);
         }
@@ -220,7 +221,7 @@ pub async fn post(posting: Posting) -> laravel::Result<JournalEntry> {
         periods::ensure_open(posting.business_unit_id, posting.date).await?;
 
         write(&posting, EntryStatus::Posted).await
-    })
+    }))
     .await
 }
 
@@ -390,7 +391,12 @@ async fn resolve_accounts(posting: &Posting) -> laravel::Result<HashMap<AccountR
     Ok(resolved)
 }
 
-/// A unit-specific mapping wins over the shared mapping with no unit...
+/// The account a symbolic key resolves to for a unit. A unit-specific mapping wins over the
+/// shared mapping with no unit.
+pub async fn account_for(key: &str, business_unit_id: u64) -> laravel::Result<u64> {
+    mapped_account(key, business_unit_id).await
+}
+
 async fn mapped_account(key: &str, business_unit_id: u64) -> laravel::Result<u64> {
     let mapping = AccountMapping::query()
         .filter(AccountMapping::key.eq(key))
