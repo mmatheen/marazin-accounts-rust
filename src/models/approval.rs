@@ -21,6 +21,7 @@ pub enum TransactionType {
     LoanOrAdvance,
     ManualJournal,
     PeriodReopen,
+    Quotation,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, Enum)]
