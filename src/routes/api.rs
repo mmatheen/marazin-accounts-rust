@@ -3,7 +3,10 @@ use laravel::prelude::*;
 use serde_json::json;
 
 use crate::http::guards::ApiTokens;
-use crate::http::handlers::{api_tokens, approval_decisions, approvals};
+use crate::http::handlers::{
+    api_tokens, approval_decisions, approvals, budget_variance_exports, budgets, investor_agreements, investor_payouts,
+    investor_statement_exports, investor_statements, investors, my_investments, period_actuals,
+};
 
 pub fn routes(route: &mut Router) {
     route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
@@ -17,5 +20,27 @@ pub fn routes(route: &mut Router) {
         route.post("/approvals/{id}/approve", approval_decisions::approve);
         route.post("/approvals/{id}/reject", approval_decisions::reject);
         route.post("/approvals/{id}/resubmit", approval_decisions::resubmit);
+
+        route.get("/investors", investors::index);
+        route.post("/investors", investors::store);
+        route.get("/investors/{investor}", investors::show);
+        route.get("/investors/{investor}/agreements", investor_agreements::index);
+        route.post("/investors/{investor}/agreements", investor_agreements::store);
+        route.get("/investor-agreements/{investor_agreement}", investor_agreements::show);
+        route.get("/investor-agreements/{investor_agreement}/statements", investor_statements::index);
+        route.post("/investor-agreements/{investor_agreement}/statements", investor_statements::store);
+        route.get("/investor-agreements/{investor_agreement}/payouts", investor_payouts::index);
+        route.post("/investor-agreements/{investor_agreement}/payouts", investor_payouts::store);
+        route.get("/investor-statements/{investor_statement}", investor_statements::show);
+        route.get("/investor-statements/{investor_statement}/export", investor_statement_exports::show);
+        route.get("/my/investments", my_investments::index);
+
+        route.get("/period-actuals", period_actuals::index);
+        route.put("/period-actuals", period_actuals::store);
+
+        route.get("/budgets", budgets::index);
+        route.post("/budgets", budgets::store);
+        route.get("/budgets/{budget}", budgets::show);
+        route.get("/budgets/{budget}/export", budget_variance_exports::show);
     });
 }

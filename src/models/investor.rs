@@ -36,13 +36,17 @@ impl InvestorPolicy {
         access::allows(user, Module::Investors, Action::Create, None).await
     }
 
+    pub async fn view_any(user: &User) -> laravel::Result<bool> {
+        Ok(Investor::for_user(user).await?.is_none()
+            && access::allows(user, Module::Investors, Action::View, None).await?)
+    }
+
     pub async fn view(user: &User, investor: &Investor) -> laravel::Result<bool> {
         if investor.user_id == Some(user.id) {
             return Ok(true);
         }
 
-        Ok(Investor::for_user(user).await?.is_none()
-            && access::allows(user, Module::Investors, Action::View, None).await?)
+        Self::view_any(user).await
     }
 }
 

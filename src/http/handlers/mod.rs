@@ -1,6 +1,15 @@
 pub mod api_tokens;
 pub mod approval_decisions;
 pub mod approvals;
+pub mod budget_variance_exports;
+pub mod budgets;
 pub mod dashboard;
+pub mod investor_agreements;
+pub mod investor_payouts;
+pub mod investor_statement_exports;
+pub mod investor_statements;
+pub mod investors;
+pub mod my_investments;
+pub mod period_actuals;
 pub mod sessions;
 pub mod welcome;

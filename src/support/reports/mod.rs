@@ -5,6 +5,7 @@ mod pdf;
 mod xlsx;
 
 use laravel::http::Download;
+use laravel::prelude::Enum;
 use laravel::numeric::Decimal;
 use serde::{Deserialize, Serialize};
 
@@ -46,7 +47,7 @@ pub enum Cell {
     Percent(Decimal),
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, Enum)]
 #[serde(rename_all = "snake_case")]
 pub enum Format {
     #[default]

@@ -171,8 +171,23 @@ fn fit(value: &str, width: f32) -> String {
     format!("{shortened}...")
 }
 
+/// Encodes text as WinAnsi, the standard fonts' encoding: Latin-1 plus common punctuation.
 fn latin1(value: &str) -> Vec<u8> {
-    value.chars().map(|c| u8::try_from(u32::from(c)).unwrap_or(b'?')).collect()
+    value
+        .chars()
+        .map(|c| match c {
+            '€' => 0x80,
+            '…' => 0x85,
+            '‘' => 0x91,
+            '’' => 0x92,
+            '“' => 0x93,
+            '”' => 0x94,
+            '•' => 0x95,
+            '–' => 0x96,
+            '—' => 0x97,
+            c => u8::try_from(u32::from(c)).ok().filter(|byte| !(0x80..0xA0).contains(byte)).unwrap_or(b'?'),
+        })
+        .collect()
 }
 
 /// Text width in points, from Helvetica's character widths (per 1000 em)...
