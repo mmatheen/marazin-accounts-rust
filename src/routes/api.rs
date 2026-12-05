@@ -4,9 +4,10 @@ use serde_json::json;
 
 use crate::http::guards::ApiTokens;
 use crate::http::handlers::{
-    api_tokens, approval_decisions, approvals, budget_variance_exports, budgets, devices, investor_agreements,
-    investor_payouts, investor_statement_exports, investor_statements, investors, my_investments, owner_dashboard,
-    payhere_notifications, period_actuals,
+    account_ledgers, accounts, api_tokens, approval_decisions, approvals, budget_variance_exports, budgets, devices,
+    investor_agreements, investor_payouts, investor_statement_exports, investor_statements, investors, journal_entries,
+    journal_entry_reversals, my_investments, owner_dashboard, payhere_notifications, period_actuals, period_closes,
+    trial_balances, year_end_closes,
 };
 
 pub fn routes(route: &mut Router) {
@@ -62,5 +63,21 @@ pub fn routes(route: &mut Router) {
         route.post("/budgets", budgets::store);
         route.get("/budgets/{budget}", budgets::show);
         route.get("/budgets/{budget}/export", budget_variance_exports::show);
+
+        route.get("/accounts", accounts::index);
+        route.post("/accounts", accounts::store);
+        route.patch("/accounts/{account}", accounts::update);
+        route.get("/accounts/{account}/ledger", account_ledgers::show);
+        route.get("/journal-entries", journal_entries::index);
+        route.post("/journal-entries", journal_entries::store);
+        route.get("/journal-entries/{journal_entry}", journal_entries::show);
+        route.post(
+            "/journal-entries/{journal_entry}/reversal",
+            journal_entry_reversals::store,
+        );
+        route.get("/trial-balance", trial_balances::show);
+        route.post("/period-closes", period_closes::store);
+        route.delete("/period-closes/{ledger_period}", period_closes::destroy);
+        route.post("/year-end-closes", year_end_closes::store);
     });
 }
