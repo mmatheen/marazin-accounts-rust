@@ -7,6 +7,7 @@ pub mod budget_variance_exports;
 pub mod budgets;
 pub mod dashboard;
 pub mod devices;
+pub mod financial_reports;
 pub mod investor_agreements;
 pub mod investor_payouts;
 pub mod investor_statement_exports;

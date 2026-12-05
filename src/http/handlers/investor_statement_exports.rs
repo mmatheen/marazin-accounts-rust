@@ -1,4 +1,3 @@
-use laravel::http::Download;
 use laravel::prelude::*;
 
 use crate::models::{InvestorAgreement, InvestorAgreementPolicy, InvestorStatement, User};
@@ -15,7 +14,7 @@ pub async fn show(
     Authenticated(user): Authenticated<User>,
     statement: InvestorStatement,
     Query(options): Query<ExportOptions>,
-) -> laravel::Result<Download> {
+) -> laravel::Result<Response> {
     let agreement = InvestorAgreement::find_or_fail(statement.investor_agreement_id).await?;
     user.authorize(InvestorAgreementPolicy::view, &agreement).await?;
 
@@ -26,5 +25,5 @@ pub async fn show(
         statement.period.strftime("%Y-%m")
     );
 
-    report.download(&name, options.format)
+    report.respond(&name, options.format)
 }

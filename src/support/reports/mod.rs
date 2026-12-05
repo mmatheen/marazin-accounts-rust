@@ -6,7 +6,7 @@ mod xlsx;
 
 use laravel::http::Download;
 use laravel::numeric::Decimal;
-use laravel::prelude::Enum;
+use laravel::prelude::{Enum, IntoResponse, Json, Response};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Debug, Serialize)]
@@ -53,6 +53,7 @@ pub enum Format {
     #[default]
     Pdf,
     Xlsx,
+    Json,
 }
 
 impl Report {
@@ -112,10 +113,12 @@ impl Report {
         xlsx::render(self)
     }
 
-    pub fn download(&self, name: &str, format: Format) -> laravel::Result<Download> {
+    /// The report as a file, or as JSON for screens that draw it themselves.
+    pub fn respond(&self, name: &str, format: Format) -> laravel::Result<Response> {
         Ok(match format {
-            Format::Pdf => Download::new(format!("{name}.pdf"), self.to_pdf()),
-            Format::Xlsx => Download::new(format!("{name}.xlsx"), self.to_xlsx()?),
+            Format::Pdf => Download::new(format!("{name}.pdf"), self.to_pdf()).into_response(),
+            Format::Xlsx => Download::new(format!("{name}.xlsx"), self.to_xlsx()?).into_response(),
+            Format::Json => Json(self).into_response(),
         })
     }
 }
