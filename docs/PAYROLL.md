@@ -13,6 +13,7 @@ is exported for Zoho Books (spec 4.6). Posting through `crate::actions::ledger` 
 | Workflows (attendance, leave, runs, approvals, outputs, reports) | `src/actions/payroll/` |
 | Pure helpers (money, dates, CSV, PDF, punch files, bank files) | `src/support/payroll/` |
 | API handlers | `src/http/handlers/payroll/`, routed under `/api/payroll` in `src/routes/api.rs` |
+| Screens | `src/http/handlers/payroll_web/` (routed under `/payroll` in `src/routes/web.rs`) and `resources/js/pages/Payroll/`. Each screen handler calls the matching API handler, so permissions, validation and audit live in one place |
 | Approval outcomes | `src/listeners/payroll.rs` |
 | Payslip email | `src/mail/payslip.rs` |
 | Settings | `src/config/payroll.rs` (`PAYROLL_*` in `.env`) |
@@ -72,6 +73,5 @@ setting or one function, so changing it is local.
 
 ## Not in this change
 
-- Inertia pages for payroll (the API is complete; screens come in a follow-up).
 - Posting the payroll journal to the new ledger (Phase 2).
 - Sending WhatsApp payslips.

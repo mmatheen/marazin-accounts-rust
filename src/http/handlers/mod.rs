@@ -28,6 +28,7 @@ pub mod my_investments;
 pub mod owner_dashboard;
 pub mod payhere_notifications;
 pub mod payroll;
+pub mod payroll_web;
 pub mod period_actuals;
 pub mod period_closes;
 pub mod quotation_conversions;

@@ -1,4 +1,4 @@
-import { Form } from '@inertiajs/react';
+import { Form, Link } from '@inertiajs/react';
 
 interface Props {
     name: string;
@@ -15,6 +15,11 @@ export default function Dashboard({ name }: Props) {
                     </button>
                 </Form>
             </div>
+            <nav className="mt-6 flex gap-3 text-sm">
+                <Link href="/payroll/runs" className="rounded border border-zinc-300 bg-white px-3 py-2 text-zinc-800">
+                    Payroll
+                </Link>
+            </nav>
         </div>
     );
 }
