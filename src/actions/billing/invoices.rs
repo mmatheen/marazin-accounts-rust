@@ -8,7 +8,7 @@ use super::{BillingError, line_amount};
 use crate::actions::ledger::{self, Line, Posting};
 use crate::actions::numbering;
 use crate::events::{InvoiceIssued, InvoiceOverdue};
-use crate::models::{Basis, Client, Invoice, InvoiceLine, InvoiceStatus, InvoiceType, Project};
+use crate::models::{Basis, Client, Invoice, InvoiceLine, InvoiceStatus, InvoiceType, Project, TaxSetting};
 
 #[derive(Clone, Debug)]
 pub struct LineInput {
@@ -98,9 +98,16 @@ pub async fn replace_lines(invoice: &mut Invoice, lines: &[LineInput], discount_
             .await?;
         }
 
+        let net = subtotal - discount_cents;
+        let tax_cents = match TaxSetting::first_where(TaxSetting::business_unit_id.eq(invoice.business_unit_id)).await?
+        {
+            Some(setting) => setting.tax_on(net),
+            None => 0,
+        };
         update!(invoice {
             discount_cents,
-            total_cents: subtotal - discount_cents,
+            tax_cents,
+            total_cents: net + tax_cents,
         })
         .await
     })
@@ -144,6 +151,10 @@ pub async fn issue(mut invoice: Invoice) -> laravel::Result<Invoice> {
                 None => Line::credit(invoice.invoice_type.revenue_key(), line.amount_cents),
             };
             posting = posting.line(credit.cost_centre(cost_centre).description(&line.description));
+        }
+
+        if invoice.tax_cents > 0 {
+            posting = posting.line(Line::credit("tax.output", invoice.tax_cents));
         }
 
         let entry = ledger::post(posting).await?;

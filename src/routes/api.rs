@@ -10,10 +10,10 @@ use crate::http::handlers::{
     bills, budget_variance_exports, budgets, client_payments, client_refunds, client_statements, clients, credit_notes,
     devices, financial_reports, fund_transfers, investor_agreements, investor_payouts, investor_statement_exports,
     investor_statements, investors, invoice_issues, invoice_voids, invoices, journal_entries, journal_entry_reversals,
-    money_account_balances, money_accounts, my_investments, owner_dashboard, payhere_notifications, period_actuals,
-    period_closes, petty_cash_counts, petty_cash_top_ups, petty_cash_vouchers, quotation_conversions,
-    quotation_submissions, quotations, recurring_invoices, trial_balances, vendor_credits, vendor_payments, vendors,
-    year_end_closes,
+    money_account_balances, money_accounts, my_investments, opening_balances, owner_dashboard, payhere_notifications,
+    period_actuals, period_closes, petty_cash_counts, petty_cash_top_ups, petty_cash_vouchers, quotation_conversions,
+    quotation_submissions, quotations, recurring_invoices, recurring_journals, tax_settings, trial_balances,
+    vendor_credits, vendor_payments, vendors, year_end_closes,
 };
 
 pub fn routes(route: &mut Router) {
@@ -90,6 +90,12 @@ pub fn routes(route: &mut Router) {
         route.post("/period-closes", period_closes::store);
         route.delete("/period-closes/{ledger_period}", period_closes::destroy);
         route.post("/year-end-closes", year_end_closes::store);
+        route.post("/opening-balances", opening_balances::store);
+        route.get("/recurring-journals", recurring_journals::index);
+        route.post("/recurring-journals", recurring_journals::store);
+        route.patch("/recurring-journals/{recurring_journal}", recurring_journals::update);
+        route.get("/business-units/{business_unit}/tax-settings", tax_settings::show);
+        route.patch("/business-units/{business_unit}/tax-settings", tax_settings::update);
 
         route.get("/clients", clients::index);
         route.post("/clients", clients::store);

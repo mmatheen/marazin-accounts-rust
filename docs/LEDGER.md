@@ -60,6 +60,12 @@ Each entry has a `basis`. Accrual reports read `Both` + `Accrual`; cash reports 
 | POST | `/api/period-closes`, `/api/year-end-closes` | `{business_unit_id, month}` |
 | DELETE | `/api/period-closes/{id}` | Requests re-opening (`period_reopen` approval) |
 
+## Recurring journals, opening balances, tax switch
+
+- Recurring journals (`ledger::create_recurring`, `POST /api/recurring-journals`): the template is checked for balance and sent once for ManualJournal approval. Once approved, a daily job (06:15 Colombo) posts every due run, catching up missed ones, until `ends_on`. `PATCH` with `status` pauses, resumes or ends it.
+- Opening balances (`ledger::post_opening_balances`, `POST /api/opening-balances`, ledger approve rights): one entry per unit on both bases; any difference goes to opening balance equity (3300). To correct it, reverse the entry and post again.
+- VAT/SSCL switch (`GET/PATCH /api/business-units/{unit}/tax-settings`, ledger approve to change): off by default. When on, draft invoices add `tax_cents` (SSCL on the net, then VAT on net plus SSCL; rates 18% and 2.5% by default, editable) and issuing credits it to tax.output (2500).
+
 ## Guesses to confirm
 
 1. One chart of accounts shared by both units, with every line tagged by unit. An account can be limited to one unit with `business_unit_id`. The seeded chart and key mappings are placeholders for Mr. Naaleer to replace.
@@ -67,3 +73,5 @@ Each entry has a `basis`. Accrual reports read `Both` + `Accrual`; cash reports 
 3. Cash-basis figures come from the separate `Cash` entries each module posts, rather than being derived from accrual entries.
 4. Chart of accounts changes need the ledger approve permission.
 5. Manual journals, reversals and re-openings take effect when `ApprovalGranted` fires; with no matching rule they apply at once.
+6. Tax on purchases (input VAT) is not claimed automatically yet; bills post gross.
+7. VAT is computed on the net plus SSCL, per invoice, rounded to the cent.
