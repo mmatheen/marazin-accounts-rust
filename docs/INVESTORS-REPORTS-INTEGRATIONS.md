@@ -32,13 +32,14 @@ While Zoho is the book of record (until Phase 4) the accounts team enters figure
 | `GET, PUT /api/period-actuals` | Read or enter a month's figures | Reports view / Ledger edit, per unit |
 | `GET, POST /api/budgets`, `GET /api/budgets/{id}` | Budgets with lines; show includes budget vs actual | Ledger create / Reports view, per unit |
 | `GET /api/budgets/{id}/export?format=pdf\|xlsx` | Budget vs actual report | Reports view |
+| `GET /api/financial-reports/{statement}` | `profit-and-loss`, `balance-sheet`, `cash-flow`, `trial-balance`, `general-ledger` (needs `account_id`), `day-book`. Filters: `business_unit_id` (omit for consolidated), `from`, `to`, `basis`, `location_id`, `cost_centre_id`, `format=pdf\|xlsx\|json` | Ledger view; consolidated needs a company-wide role |
 | `POST /api/payhere/notify` | PayHere's server callback (no token; signature checked) | Public |
 
 A user linked to an investor (`investors.user_id`) only ever sees that investor's agreements, whatever roles they hold.
 
 ## Reports (`support::reports`)
 
-Build a `Report` (title, detail lines, columns, rows with section and total rows) and call `report.download(name, format)`. PDFs use the standard Helvetica font, so text outside Latin-1 (Sinhala, Tamil) prints as `?` until a font is embedded. Report builders live in `src/reports/`.
+Build a `Report` (title, detail lines, columns, rows with section and total rows) and call `report.respond(name, format)`, which returns a PDF, an Excel file or the report as JSON (for the web and mobile screens). PDFs use the standard Helvetica font, so text outside Latin-1 (Sinhala, Tamil) prints as `?` until a font is embedded. Report builders live in `src/reports/`.
 
 ## Notifications (`notifications`)
 
@@ -72,3 +73,5 @@ Drivers default to `log`. Configure `SMS_GATEWAY_DRIVER=notify_lk`, `WHATSAPP_DR
 6. **SMS gateway** Notify.lk and **WhatsApp provider** Meta Cloud API are placeholders until Marazin names its providers (spec 9, item 15). Template names `payment_receipt` and `payslip_ready` must be registered with WhatsApp.
 7. **PayHere** signature formulas follow PayHere's published checkout docs; test against the sandbox before going live.
 8. **Push** has only a log driver. Firebase Cloud Messaging needs a service account from Marazin's Firebase project.
+9. **Cash accounts** for the cash flow statement are those with codes starting 11 or 12 in the chart of accounts. The cash flow uses the direct method on cash-basis entries.
+10. **Balance sheet profit**: profit isn't closed into retained earnings by an entry, so the balance sheet shows earlier years' profit and the year-to-date profit as separate equity lines, using an April to March year.
