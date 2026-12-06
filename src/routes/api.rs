@@ -236,6 +236,9 @@ fn payroll_routes(route: &mut Router) {
     route.post("/bank-file-templates", bank_file_templates::store);
     route.patch("/bank-file-templates/{bank_file_template}", bank_file_templates::update);
 
+    route.get("/approval-chains", approval_chains::index);
+    route.put("/approval-chains/{transaction_type}", approval_chains::update);
+
     route.get("/returns/{kind}", statutory_returns::show);
     route.get("/reports/{name}", payroll_reports::show);
 }

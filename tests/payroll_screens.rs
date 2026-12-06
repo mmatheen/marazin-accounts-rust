@@ -158,6 +158,12 @@ async fn a_run_goes_from_draft_to_locked_on_screen(app: Application) -> laravel:
             .await
             .assert_redirect();
     }
+    let request = PayrollRun::find_or_fail(run.id).await?.approval_request_id.unwrap();
+    app.post(format!("/api/approvals/{request}/approve"))
+        .acting_as(&s.finance)
+        .json(json!({}))
+        .await
+        .assert_ok();
     app.post(format!("/payroll/runs/{}/lock", run.id))
         .acting_as(&s.finance)
         .await
