@@ -1,10 +1,12 @@
 mod organisation;
+mod payroll;
 mod roles;
 
 use laravel::db::seeder;
 use laravel::model::create;
 
 pub use organisation::organisation;
+pub use payroll::payroll;
 pub use roles::roles;
 
 use crate::models::{Role, RoleAssignment, User};
@@ -13,7 +15,8 @@ use crate::models::{Role, RoleAssignment, User};
 #[seeder(without_events)]
 pub async fn reference_data() -> laravel::Result<()> {
     organisation().await?;
-    roles().await
+    roles().await?;
+    payroll().await
 }
 
 #[seeder(default, without_events)]

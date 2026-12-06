@@ -13,6 +13,7 @@ import {
     ReceiptText,
     Undo2,
     LayoutGrid,
+    Settings,
     Target,
     Users,
     Wallet,
@@ -77,5 +78,15 @@ export const navigation: NavGroup[] = [
             { href: '/payroll/reports', label: 'Statutory and reports', icon: FileSpreadsheet, module: 'payroll' },
         ],
     },
-    { title: 'Administration', items: [] },
+    {
+        title: 'Administration',
+        items: [
+            {
+                href: '/payroll/settings/approval-rules',
+                label: 'Payroll settings',
+                icon: Settings,
+                module: 'approvals',
+            },
+        ],
+    },
 ];

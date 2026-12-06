@@ -1,6 +1,7 @@
 //! Payroll screens. Each handler renders an Inertia page or handles a form by calling the matching JSON handler in
 //! `handlers::payroll`, so permissions, validation and audit stay in one place; these only shape props and redirect.
 
+pub mod approval_rules;
 pub mod attendance;
 pub mod employees;
 pub mod leave;

@@ -218,3 +218,23 @@ export interface RunInput {
     amount: Decimal;
     note: string | null;
 }
+
+export type PayrollApprovalType =
+    | 'payroll_run'
+    | 'salary_change'
+    | 'loan_or_advance'
+    | 'leave_request'
+    | 'attendance_correction';
+
+/** Who approves one kind of payroll request: `roles` always, or `above_roles` from `threshold` up. */
+export interface ApprovalChain {
+    transaction_type: PayrollApprovalType;
+    roles: number[];
+    threshold: string | null;
+    above_roles: number[];
+}
+
+export interface RoleOption {
+    id: number;
+    name: string;
+}

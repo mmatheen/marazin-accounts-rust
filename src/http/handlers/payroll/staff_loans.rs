@@ -8,7 +8,8 @@ use laravel::validation::{Sometimes, invalid};
 use crate::access;
 use crate::actions::payroll::approvals;
 use crate::audit::{self, Entry};
-use crate::models::payroll::{ApprovalStatus, Employee, Employment, LoanKind, StaffLoan};
+use crate::config::payroll::Payroll;
+use crate::models::payroll::{ApprovalStatus, Employee, Employment, LoanKind, SalaryRevision, StaffLoan};
 use crate::models::{Action, BusinessUnit, Module, User};
 
 #[laravel::query]
@@ -70,27 +71,30 @@ pub async fn index(
 
 /// A salary advance or staff loan, sent for approval before payout (spec 4.4).
 ///
-/// GUESS(open decision 5): loans are interest free, with no cap on amount or instalments.
+/// Decision 5 (agreed 2026-12-06): loans are interest free and capped; the cap figures are guesses kept in config.
 pub async fn store(
     Authenticated(user): Authenticated<User>,
     Valid(input): Valid<NewLoan>,
 ) -> laravel::Result<Created<StaffLoan>> {
     access::authorize(&user, Module::Payroll, Action::Create, Some(input.business_unit_id)).await?;
 
-    let employed = Employment::query()
+    let Some(employment) = Employment::query()
         .filter(Employment::employee_id.eq(input.employee_id))
         .filter(Employment::business_unit_id.eq(input.business_unit_id))
-        .exists()
-        .await?;
-    if !employed {
+        .first()
+        .await?
+    else {
         invalid!(business_unit_id => "The employee has no employment in this unit to recover it from.");
-    }
+    };
     let instalment = match (input.kind, &input.instalment) {
         (LoanKind::Advance, _) => input.amount.clone(),
         (LoanKind::Loan, Some(instalment)) if *instalment <= input.amount => instalment.clone(),
         (LoanKind::Loan, Some(_)) => invalid!(instalment => "The instalment can't be more than the loan."),
         (LoanKind::Loan, None) => invalid!(instalment => "A loan needs a monthly instalment."),
     };
+    if input.kind == LoanKind::Loan {
+        check_loan_caps(&input, &instalment, &employment).await?;
+    }
 
     let loan = laravel::db::transaction(async |_| {
         let loan = create!(StaffLoan {
@@ -118,6 +122,42 @@ pub async fn store(
     .await?;
 
     Ok(Created(StaffLoan::find_or_fail(loan.id).await?))
+}
+
+async fn check_loan_caps(input: &NewLoan, instalment: &Decimal, employment: &Employment) -> laravel::Result<()> {
+    let caps = Payroll::current();
+    let repaying = StaffLoan::query()
+        .filter(StaffLoan::employee_id.eq(input.employee_id))
+        .filter(StaffLoan::kind.eq(LoanKind::Loan))
+        .filter(StaffLoan::status.ne(ApprovalStatus::Rejected))
+        .filter(StaffLoan::balance.gt(Decimal::from(0)))
+        .exists()
+        .await?;
+    if repaying {
+        invalid!(employee_id => "The employee is still repaying a loan; a new one can follow once it is cleared.");
+    }
+
+    let most = caps.loan_max_instalments;
+    if input.amount > instalment.clone() * Decimal::from(most) {
+        invalid!(instalment => format!("The loan must be repaid within {most} monthly instalments."));
+    }
+
+    let basic: Decimal = SalaryRevision::in_force(employment.id, input.recover_from)
+        .await?
+        .map(|revision| {
+            revision
+                .lines
+                .0
+                .iter()
+                .filter(|line| line.component == "BASIC")
+                .fold(Decimal::from(0), |sum, line| sum + line.amount.clone())
+        })
+        .unwrap_or_else(|| Decimal::from(0));
+    let multiple = caps.loan_max_basic_multiple;
+    if input.amount > basic * Decimal::from(multiple) {
+        invalid!(amount => format!("A loan can be at most {multiple} times the monthly basic salary."));
+    }
+    Ok(())
 }
 
 pub async fn show(Authenticated(user): Authenticated<User>, staff_loan: StaffLoan) -> laravel::Result<Json<StaffLoan>> {

@@ -6,8 +6,8 @@ Each item below is a guess made where the requirement specification (section 9) 
 |---|-----------|--------------------------|-------|
 | 1 | Open decision 2: staff paid by both units | EPF/ETF and APIT are worked out on the person's combined pay, then split per unit in proportion to each unit's EPF base or APIT base. `MultiUnitPolicy::PerUnit` (each unit taxed alone) is also available for comparison. | `calc.rs` `MultiUnitPolicy` |
 | 2 | Open decision 3: staff mentor payouts | Paid through payroll as the `MENTOR` earning: APIT taxable, not EPF liable. | `component.rs` `marazin_starter` |
-| 3 | Open decision 5: staff loans | Interest free. The engine recovers the given instalment, capped at the balance, or the full balance on early or final settlement. No limit on amount or number of instalments. | `loans.rs` |
-| 4 | Open decision 6: gratuity | Not tracked in this version. | — |
+| 3 | Open decision 5: staff loans | Interest free. The engine recovers the given instalment, capped at the balance, or the full balance on early or final settlement. Caps on amount and instalments (agreed 2026-12-06) are checked by the app when a loan is requested, not here. | `loans.rs` |
+| 4 | Open decision 6: gratuity | Agreed 2026-12-06: calculated at exit. The app adds it to a final settlement as the `GRATUITY` earning; the engine treats it as any non-EPF, non-APIT earning. | app `actions/payroll/runs.rs` |
 | 5 | Input 8: current salary sheet | Statutory amounts are rounded to cents (half away from zero). Whole-rupee rounding is one setting in the rate book. | `money.rs` `Rounding` |
 | 6 | Input 9: EPF/APIT flags per allowance | The starter catalogue's flags follow common Sri Lankan practice (OT and bonus outside EPF earnings, almost all cash pay APIT taxable). Every flag needs the Head of Finance's yes or no. | `component.rs` `marazin_starter` |
 | 7 | Input 10: leave policy | Leave beyond the available balance becomes no-pay. Leave with no balance row counts as zero balance. Carry-forward is left to the leave module. | `attendance.rs` `apply_leave` |
