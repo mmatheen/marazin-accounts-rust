@@ -14,6 +14,7 @@ use crate::models::{
 };
 
 #[laravel::query]
+#[derive(Default)]
 pub struct JournalFilters {
     business_unit_id: Option<u64>,
     from: Option<Date>,

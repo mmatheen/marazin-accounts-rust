@@ -8,6 +8,7 @@ use crate::models::{Action, Basis, Module, User};
 
 /// Report filters shared by the ledger's reports. Leaving out the unit gives the consolidated view.
 #[laravel::query]
+#[derive(Default)]
 pub struct ReportFilters {
     pub business_unit_id: Option<u64>,
     pub from: Option<Date>,

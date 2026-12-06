@@ -10,10 +10,10 @@ use crate::http::handlers::{
     bills, budget_variance_exports, budgets, client_payments, client_refunds, client_statements, clients, credit_notes,
     devices, financial_reports, fund_transfers, investor_agreements, investor_payouts, investor_statement_exports,
     investor_statements, investors, invoice_issues, invoice_voids, invoices, journal_entries, journal_entry_reversals,
-    money_account_balances, money_accounts, my_investments, opening_balances, owner_dashboard, payhere_notifications,
-    period_actuals, period_closes, petty_cash_counts, petty_cash_top_ups, petty_cash_vouchers, quotation_conversions,
-    quotation_submissions, quotations, recurring_invoices, recurring_journals, tax_settings, trial_balances,
-    vendor_credits, vendor_payments, vendors, year_end_closes,
+    money_account_balances, money_accounts, my_investments, opening_balances, owner_dashboard, payables_aging,
+    payhere_notifications, period_actuals, period_closes, petty_cash_counts, petty_cash_top_ups, petty_cash_vouchers,
+    projects, quotation_conversions, quotation_submissions, quotations, receivables_aging, recurring_invoices,
+    recurring_journals, tax_settings, trial_balances, vendor_credits, vendor_payments, vendors, year_end_closes,
 };
 
 pub fn routes(route: &mut Router) {
@@ -97,6 +97,11 @@ pub fn routes(route: &mut Router) {
         route.get("/business-units/{business_unit}/tax-settings", tax_settings::show);
         route.patch("/business-units/{business_unit}/tax-settings", tax_settings::update);
 
+        route.get("/receivables-aging", receivables_aging::show);
+        route.get("/payables-aging", payables_aging::show);
+        route.get("/projects", projects::index);
+        route.post("/projects", projects::store);
+        route.patch("/projects/{project}", projects::update);
         route.get("/clients", clients::index);
         route.post("/clients", clients::store);
         route.get("/clients/{client}", clients::show);

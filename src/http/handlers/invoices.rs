@@ -32,6 +32,7 @@ impl LineFields {
 }
 
 #[laravel::query]
+#[derive(Default)]
 pub struct InvoiceFilters {
     business_unit_id: Option<u64>,
     client_id: Option<u64>,
