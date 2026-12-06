@@ -227,3 +227,37 @@ async fn calculating_with_open_exceptions_shows_the_reason(app: Application) -> 
         .assert_redirect_back_with_errors(&["run"]);
     Ok(())
 }
+
+#[laravel::test]
+async fn admins_change_payroll_approvers_on_screen(app: Application) -> laravel::Result<()> {
+    let admin = User::factory().create().await?;
+    let super_admin = Role::first_where(Role::name.eq("Super admin")).await?.unwrap();
+    create!(RoleAssignment {
+        user_id: admin.id,
+        role_id: super_admin.id,
+    })
+    .await?;
+    let finance = Role::first_where(Role::name.eq("Head of Finance")).await?.unwrap();
+    let ceo = Role::first_where(Role::name.eq("CEO")).await?.unwrap();
+
+    app.get("/payroll/settings/approval-rules")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .component("Payroll/Settings/ApprovalRules")
+        .has_count("chains", 5)
+        .equals("chains.0.roles", json!([finance.id]));
+
+    app.put("/payroll/settings/approval-rules/payroll_run")
+        .acting_as(&admin)
+        .json(json!({ "roles": [finance.id, ceo.id] }))
+        .await
+        .assert_redirect();
+
+    app.get("/payroll/settings/approval-rules")
+        .acting_as(&admin)
+        .await
+        .assert_inertia()
+        .equals("chains.0.roles", json!([finance.id, ceo.id]));
+    Ok(())
+}
