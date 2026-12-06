@@ -11,13 +11,16 @@ use crate::models::{
 };
 
 #[laravel::query]
+#[derive(Default)]
 pub struct BillFilters {
-    business_unit_id: Option<u64>,
-    vendor_id: Option<u64>,
-    kind: Option<BillKind>,
-    status: Option<BillStatus>,
-    from: Option<Date>,
-    to: Option<Date>,
+    pub business_unit_id: Option<u64>,
+    pub vendor_id: Option<u64>,
+    pub kind: Option<BillKind>,
+    pub status: Option<BillStatus>,
+    /// Only bills still to pay: open or partly paid.
+    pub open: Option<bool>,
+    pub from: Option<Date>,
+    pub to: Option<Date>,
 }
 
 #[laravel::input]
@@ -104,6 +107,9 @@ pub async fn index(
     }
     if let Some(status) = filters.status {
         query = query.filter(Bill::status.eq(status));
+    }
+    if filters.open == Some(true) {
+        query = query.filter(Bill::status.is_in([BillStatus::Open, BillStatus::PartiallyPaid]));
     }
     if let Some(from) = filters.from {
         query = query.filter(Bill::bill_date.ge(from));

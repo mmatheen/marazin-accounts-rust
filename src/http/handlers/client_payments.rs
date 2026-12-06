@@ -10,9 +10,10 @@ use crate::audit::{self, Entry};
 use crate::models::{Account, Action, BusinessUnit, Client, ClientPayment, Invoice, Location, Module, User};
 
 #[laravel::query]
+#[derive(Default)]
 pub struct PaymentFilters {
-    business_unit_id: Option<u64>,
-    client_id: Option<u64>,
+    pub business_unit_id: Option<u64>,
+    pub client_id: Option<u64>,
 }
 
 #[laravel::input]
