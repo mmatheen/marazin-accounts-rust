@@ -34,6 +34,7 @@ pub mod invoice_voids;
 pub mod invoices;
 pub mod journal_entries;
 pub mod journal_entry_reversals;
+pub mod management_web;
 pub mod money_account_balances;
 pub mod money_accounts;
 pub mod my_investments;
