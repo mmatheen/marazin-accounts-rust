@@ -35,13 +35,17 @@ export default function EmployeeShow({ employee, employments, balances, loans, c
     const fixedEarnings = components.filter((c) => c.kind === 'earning' && c.variability === 'fixed' && c.is_active);
 
     return (
-        <PayrollLayout title={`${employee.full_name} (${employee.employee_no})`}>
+        <PayrollLayout
+            title={employee.full_name}
+            description={`${employee.employee_no} · ${employee.nic}`}
+            back={{ href: '/payroll/employees', label: 'Employees' }}
+        >
             <Card
                 title="Details"
                 actions={
                     <a
                         href={`/payroll/employees/${employee.id}/apit-certificate?year=${taxYear()}`}
-                        className="text-sm text-zinc-700 underline"
+                        className="text-sm text-ink underline"
                     >
                         APIT certificate {taxYear()}/{(taxYear() + 1) % 100}
                     </a>
@@ -63,8 +67,8 @@ export default function EmployeeShow({ employee, employments, balances, loans, c
                         ['Last working day', employee.last_working_day],
                     ].map(([label, value]) => (
                         <div key={label}>
-                            <dt className="text-xs text-zinc-500">{label}</dt>
-                            <dd className="text-zinc-900">{value || '—'}</dd>
+                            <dt className="text-xs text-muted">{label}</dt>
+                            <dd className="text-ink">{value || '—'}</dd>
                         </div>
                     ))}
                 </dl>
@@ -76,7 +80,7 @@ export default function EmployeeShow({ employee, employments, balances, loans, c
                     title={`${unitCode(units, employment.business_unit_id)} · ${employment.designation}${
                         employment.department ? ` · ${employment.department}` : ''
                     }`}
-                    actions={<span className="text-xs text-zinc-500">From {employment.starts_on}</span>}
+                    actions={<span className="text-xs text-muted">From {employment.starts_on}</span>}
                 >
                     <Table head={['Effective from', 'Pay', 'Reason', 'Status']} empty="No salary yet.">
                         {employment.revisions.map((revision) => (
@@ -93,7 +97,7 @@ export default function EmployeeShow({ employee, employments, balances, loans, c
                                 <Cell>
                                     <Badge value={revision.status} />
                                     {revision.rejection_reason && (
-                                        <div className="mt-1 text-xs text-red-600">{revision.rejection_reason}</div>
+                                        <div className="mt-1 text-xs text-bad">{revision.rejection_reason}</div>
                                     )}
                                 </Cell>
                             </tr>
@@ -201,7 +205,7 @@ function SalaryForm({ employmentId, components }: { employmentId: number; compon
     const linesError = Object.entries(allErrors).find(([key]) => key.startsWith('lines'))?.[1];
 
     return (
-        <form onSubmit={submit} className="mt-4 grid gap-3 border-t border-zinc-100 pt-4 md:grid-cols-6">
+        <form onSubmit={submit} className="mt-4 grid gap-3 border-t border-rule pt-4 md:grid-cols-6">
             <Field label="New salary from" error={errors.effective_from}>
                 <input
                     type="date"
@@ -227,8 +231,8 @@ function SalaryForm({ employmentId, components }: { employmentId: number; compon
                 <button type="submit" disabled={processing} className={buttonClass}>
                     Save salary
                 </button>
-                {linesError && <span className="text-xs text-red-600">{linesError}</span>}
-                <span className="text-xs text-zinc-500">Goes for approval where an approval rule applies.</span>
+                {linesError && <span className="text-xs text-bad">{linesError}</span>}
+                <span className="text-xs text-muted">Goes for approval where an approval rule applies.</span>
             </div>
         </form>
     );

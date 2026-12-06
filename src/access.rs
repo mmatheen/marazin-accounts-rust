@@ -112,3 +112,67 @@ async fn granted_by_any(assignments: &[RoleAssignment], module: Module, action: 
         .exists()
         .await
 }
+
+/// What `user` can reach anywhere in the company: their role names, the modules they can view in at
+/// least one unit, and the units they can see. Drives the web app's navigation and unit switcher.
+pub struct Workspace {
+    pub roles: Vec<String>,
+    pub modules: Vec<Module>,
+    pub units: UnitAccess,
+}
+
+pub async fn workspace(user: &User) -> laravel::Result<Workspace> {
+    let assignments = RoleAssignment::query()
+        .filter(RoleAssignment::user_id.eq(user.id))
+        .get()
+        .await?;
+    let role_ids: Vec<u64> = assignments.iter().map(|assignment| assignment.role_id).collect();
+
+    if role_ids.is_empty() {
+        return Ok(Workspace {
+            roles: Vec::new(),
+            modules: Vec::new(),
+            units: UnitAccess::Only(Vec::new()),
+        });
+    }
+
+    let roles = Role::query().filter(Role::id.is_in(&role_ids)).get().await?;
+
+    let modules = if roles.iter().any(|role| role.is_super_admin) {
+        Module::ALL.to_vec()
+    } else {
+        let granted: Vec<Module> = RolePermission::query()
+            .filter(RolePermission::role_id.is_in(&role_ids))
+            .filter(RolePermission::action.eq(Action::View))
+            .get()
+            .await?
+            .into_iter()
+            .map(|permission| permission.module)
+            .collect();
+        Module::ALL
+            .into_iter()
+            .filter(|module| granted.contains(module))
+            .collect()
+    };
+
+    let units = if assignments
+        .iter()
+        .any(|assignment| assignment.business_unit_id.is_none())
+    {
+        UnitAccess::All
+    } else {
+        let mut units: Vec<u64> = assignments
+            .iter()
+            .filter_map(|assignment| assignment.business_unit_id)
+            .collect();
+        units.sort_unstable();
+        units.dedup();
+        UnitAccess::Only(units)
+    };
+
+    Ok(Workspace {
+        roles: roles.into_iter().map(|role| role.name).collect(),
+        modules,
+        units,
+    })
+}

@@ -1,3 +1,5 @@
+import { usePage } from '@inertiajs/react';
+
 import { inputClass } from '@/components/ui';
 import type { Person, Unit } from '@/types/payroll';
 
@@ -36,8 +38,10 @@ export function PersonSelect({
 }
 
 export function UnitSelect({ units, name = 'business_unit_id' }: { units: Unit[]; name?: string }) {
+    const { unit } = usePage().props;
+    const preferred = units.find((candidate) => candidate.id === unit) ?? units[0];
     return (
-        <select name={name} className={inputClass} defaultValue={units[0]?.id}>
+        <select name={name} className={inputClass} defaultValue={preferred?.id}>
             {units.map((unit) => (
                 <option key={unit.id} value={unit.id}>
                     {unit.code} · {unit.name}

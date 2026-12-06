@@ -24,7 +24,10 @@ export default function LeaveIndex({ requests, leave_types, people }: Props) {
     const typeName = (id: number) => leave_types.find((t) => t.id === id)?.name ?? `#${id}`;
 
     return (
-        <PayrollLayout title="Leave">
+        <PayrollLayout
+            title="Leave"
+            description="Leave requests and balances against each person's yearly entitlement."
+        >
             <Card title="Record leave">
                 <Form
                     action="/payroll/leave-requests"

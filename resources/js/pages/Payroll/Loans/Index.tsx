@@ -27,7 +27,10 @@ interface Props {
 
 export default function LoansIndex({ loans, people, units }: Props) {
     return (
-        <PayrollLayout title="Loans and advances">
+        <PayrollLayout
+            title="Loans and advances"
+            description="Staff loans and salary advances, recovered from salary through payroll."
+        >
             <Card title="New loan or advance">
                 <Form action="/payroll/staff-loans" method="post" resetOnSuccess className="grid gap-3 md:grid-cols-6">
                     {({ errors, processing }) => (
