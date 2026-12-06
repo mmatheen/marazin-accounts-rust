@@ -16,9 +16,15 @@ import {
     ChartColumn,
     FileSpreadsheet,
     Fingerprint,
+    GraduationCap,
     HandCoins,
     Handshake,
+    Megaphone,
+    Presentation,
+    ReceiptText,
+    Undo2,
     LayoutGrid,
+    Settings,
     Target,
     Users,
     Wallet,
@@ -49,7 +55,18 @@ export const navigation: NavGroup[] = [
         title: 'Overview',
         items: [{ href: '/dashboard', label: 'Dashboard', icon: LayoutGrid }],
     },
-    { title: 'Academy', items: [] },
+    {
+        title: 'Academy',
+        items: [
+            { href: '/academy/students', label: 'Students', icon: GraduationCap, module: 'academy' },
+            { href: '/academy/courses', label: 'Courses and batches', icon: BookOpen, module: 'academy' },
+            { href: '/academy/collections', label: 'Fee collections', icon: ReceiptText, module: 'academy' },
+            { href: '/academy/refunds', label: 'Refunds', icon: Undo2, module: 'academy' },
+            { href: '/academy/pay', label: 'Mentor and agent pay', icon: HandCoins, module: 'academy' },
+            { href: '/academy/mentors', label: 'Mentors', icon: Presentation, module: 'academy' },
+            { href: '/academy/sales-agents', label: 'Sales agents', icon: Megaphone, module: 'academy' },
+        ],
+    },
     {
         title: 'Sales',
         items: [
@@ -93,6 +110,14 @@ export const navigation: NavGroup[] = [
     },
     {
         title: 'Administration',
-        items: [{ href: '/settings/accounting', label: 'Accounting settings', icon: Settings2, module: 'ledger' }],
+        items: [
+            {
+                href: '/payroll/settings/approval-rules',
+                label: 'Payroll settings',
+                icon: Settings,
+                module: 'approvals',
+            },
+            { href: '/settings/accounting', label: 'Accounting settings', icon: Settings2, module: 'ledger' },
+        ],
     },
 ];

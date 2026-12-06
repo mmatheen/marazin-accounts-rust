@@ -6,10 +6,11 @@ use crate::models::academy::{Discount, DiscountKind, Enrolment};
 use crate::models::{Action, ApprovalStatus, User};
 
 #[laravel::query]
+#[derive(Default)]
 pub struct DiscountFilters {
-    enrolment_id: Option<u64>,
-    kind: Option<DiscountKind>,
-    approval_status: Option<ApprovalStatus>,
+    pub enrolment_id: Option<u64>,
+    pub kind: Option<DiscountKind>,
+    pub approval_status: Option<ApprovalStatus>,
 }
 
 #[laravel::input]

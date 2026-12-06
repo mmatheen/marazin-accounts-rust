@@ -1,4 +1,5 @@
 pub mod academy;
+pub mod academy_web;
 pub mod account_ledgers;
 pub mod accounting_web;
 pub mod accounts;

@@ -19,7 +19,7 @@ use crate::models::academy::{
 use crate::models::{ApprovalStatus, TransactionType, User};
 
 /// Works out the next payout for an assignment, up to and including `through`, and sends it for
-/// approval. Staff mentors are paid through payroll (open decision 3, assumed); the payout then
+/// approval. Staff mentors are paid through payroll (decision 3, agreed 2026-12-06); the payout then
 /// waits for the payroll run to pick it up instead of being paid here.
 pub async fn calculate(user: &User, assignment: MentorAssignment, through: Date) -> laravel::Result<MentorPayout> {
     let waiting = MentorPayout::query()

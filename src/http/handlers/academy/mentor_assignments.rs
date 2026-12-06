@@ -7,9 +7,10 @@ use crate::models::academy::{Batch, Mentor, MentorAssignment, PaymentModel, Payo
 use crate::models::{Action, User};
 
 #[laravel::query]
+#[derive(Default)]
 pub struct AssignmentFilters {
-    batch_id: Option<u64>,
-    mentor_id: Option<u64>,
+    pub batch_id: Option<u64>,
+    pub mentor_id: Option<u64>,
 }
 
 #[laravel::input]

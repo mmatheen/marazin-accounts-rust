@@ -7,8 +7,9 @@ use crate::models::academy::{Batch, Course};
 use crate::models::{Action, Location, User};
 
 #[laravel::query]
+#[derive(Default)]
 pub struct BatchFilters {
-    course_id: Option<u64>,
+    pub course_id: Option<u64>,
 }
 
 #[laravel::input]

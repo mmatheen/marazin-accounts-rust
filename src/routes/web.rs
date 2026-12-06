@@ -4,7 +4,7 @@ use laravel::prelude::*;
 use crate::http::handlers::payroll::{
     apit_certificates, bank_files, payroll_journals, payroll_reports, payslip_pdfs, statutory_returns,
 };
-use crate::http::handlers::payroll_web::{attendance, employees, leave, loans, reports, runs};
+use crate::http::handlers::payroll_web::{approval_rules, attendance, employees, leave, loans, reports, runs};
 use crate::http::handlers::{dashboard, selected_unit, sessions, welcome};
 
 pub fn routes(route: &mut Router) {
@@ -21,6 +21,7 @@ pub fn routes(route: &mut Router) {
         route.put("/selected-unit", selected_unit::update);
 
         route.prefix("/payroll").group(payroll_routes);
+        route.prefix("/academy").group(super::academy_web::routes);
         super::management::routes(route);
         super::accounting::routes(route);
     });
@@ -67,6 +68,10 @@ fn payroll_routes(route: &mut Router) {
     route.get("/payslips/{payslip}/pdf", payslip_pdfs::show);
 
     route.get("/reports", reports::index);
+
+    route.get("/settings/approval-rules", approval_rules::index);
+    route.put("/settings/approval-rules/{transaction_type}", approval_rules::update);
+
     route.get("/returns/{kind}", statutory_returns::show);
     route.get("/reports/{name}", payroll_reports::show);
 }

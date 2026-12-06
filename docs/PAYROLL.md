@@ -17,7 +17,7 @@ is exported for Zoho Books (spec 4.6). Posting through `crate::actions::ledger` 
 | Approval outcomes | `src/listeners/payroll.rs` |
 | Payslip email | `src/mail/payslip.rs` |
 | Settings | `src/config/payroll.rs` (`PAYROLL_*` in `.env`) |
-| Tests | `tests/payroll.rs` |
+| Tests | `tests/payroll.rs`, `tests/payroll_approvals.rs`, `tests/payroll_screens.rs` |
 
 ## The monthly flow
 
@@ -29,7 +29,8 @@ is exported for Zoho Books (spec 4.6). Posting through `crate::actions::ledger` 
    (commission, OT hours, incentives, arrears) with `POST /payroll-runs/{id}/inputs`.
 4. Calculate: `POST /payroll-runs/{id}/calculation`. This is refused while any attendance day in the window is still
    pending. Each payslip shows its change against last month and its warnings.
-5. Submit: `POST /payroll-runs/{id}/submission` goes through the approval engine as a `payroll_run`.
+5. Submit: `POST /payroll-runs/{id}/submission` goes through the approval engine as a `payroll_run`. The approvers
+   follow the payroll approval chain (see below); each approves with `POST /api/approvals/{id}/approve`.
 6. Lock: `POST /payroll-runs/{id}/lock` (needs Payroll › Approve) recovers loan and advance instalments.
 7. Outputs: payslip PDFs and emails (`/payslips/{id}/pdf`, `/payroll-runs/{id}/deliveries`), the bank file
    (`/payroll-runs/{id}/bank-file`), the Zoho journal (`/payroll-runs/{id}/journal?format=csv`), the EPF/ETF/APIT
@@ -38,7 +39,39 @@ is exported for Zoho Books (spec 4.6). Posting through `crate::actions::ledger` 
    Returns and reports answer `?format=csv` as well as JSON.
 
 Bonus, arrears and correction runs are off-cycle: they pay only the difference against what locked runs already paid
-for that month. A final settlement run pays a leaver up to their last working day and recovers loans in full.
+for that month. A final settlement run pays a leaver up to their last working day, recovers loans in full and, after
+five completed years of service, adds gratuity (half a month's basic per completed year, as a GRATUITY earning).
+
+Staff loans are interest free. A loan can be at most 3 months' basic salary, must be repaid within 12 monthly
+instalments, and an employee repaying a loan can't take another (`PAYROLL_LOAN_MAX_BASIC_MULTIPLE`,
+`PAYROLL_LOAN_MAX_INSTALMENTS`). An advance is recovered in full from the next run.
+
+### Payroll approval chain
+
+Each payroll request type (`payroll_run`, `salary_change`, `loan_or_advance`, `leave_request`,
+`attendance_correction`) has a chain: the roles that approve every request, in order, and optionally an amount from
+which a longer chain applies instead. For a run the amount is its net pay. Both cases Matheen described fit:
+
+- Head of Finance alone: `{"roles": [HoF]}`. This is the starting chain for payroll runs.
+- Head of Finance, then COO, then CEO for large runs: `{"roles": [HoF], "threshold": "2000000", "above_roles": [HoF, COO, CEO]}`.
+  Use `{"roles": [HoF, COO, CEO]}` to need all three every time.
+
+`GET /api/payroll/approval-chains` lists the chains and roles; `PUT /api/payroll/approval-chains/{type}` replaces one
+(needs Approvals › Edit company-wide). An empty `roles` list approves at once. Requests already waiting keep the chain
+they started with. The seeder adds COO and CEO roles; assign them to the right people under user roles. Chains are
+stored as company-wide approval rules (`src/actions/payroll/approval_chains.rs`).
+
+## Settled decisions
+
+Matheen agreed the spec section 9 recommendations on 2026-12-06:
+
+| Decision | Outcome |
+| --- | --- |
+| 2. Staff in both units | EPF and APIT on combined pay, then split per unit (`PAYROLL_MULTI_UNIT_POLICY=combined`) |
+| 3. Mentor payouts | Paid through payroll as a MENTOR earning |
+| 4. Payroll approval | Configurable chain: Head of Finance alone, or Head of Finance, COO and CEO |
+| 5. Staff loans | Interest free, with caps |
+| 6. Gratuity | Calculated at exit in the final settlement |
 
 Academy staff-mentor payouts approved on the `payroll` channel are picked up by the mentor payout unit's regular run
 (or a leaver's final settlement) for the employee linked on `academy_mentors.employee_id`. Every approved, unpaid payout
@@ -55,7 +88,6 @@ setting or one function, so changing it is local.
 
 | Guess | Spec ref | Where to change it |
 | --- | --- | --- |
-| Combined pay across units for EPF and APIT, then split per unit | Open decision 2 | `PAYROLL_MULTI_UNIT_POLICY` |
 | Salary components and their EPF/APIT flags (BASIC, ALLOW, TRAVEL, OT, COMMISSION, INCENTIVE, MENTOR, ARREARS, BONUS, OTHER_DED) | Input 9 | `salary_components` seed, or `/api/payroll/salary-components` |
 | Rates from April 2025 (EPF 8%/12%, ETF 3%, APIT relief 150,000 a month, 6–36% bands), cents rounding | Input 14 | `statutory_rate_sets` seed, or `/api/payroll/statutory-rate-sets` |
 | Leave types: Annual 14, Casual 7, Medical 7, No-pay; calendar leave year, no carry-forward | Input 10 | `leave_types` seed, `actions/payroll/leave.rs` |
@@ -67,7 +99,11 @@ setting or one function, so changing it is local.
 | Zoho journal layout and account names | Spec 4.6 | `payroll_journal_accounts` seed, `actions/payroll/outputs.rs::journal_csv` |
 | EPF/ETF/APIT return columns follow the paper forms | Input 14 | `actions/payroll/reports.rs` |
 | WhatsApp payslips are marked `whatsapp_pending` until a provider is chosen | Input 15 | `http/handlers/payroll/payslip_deliveries.rs` |
-| Loans are interest free, with no cap | Open decision 5 | `http/handlers/payroll/staff_loans.rs` |
+| Loan caps: 3 months' basic, 12 instalments, one loan at a time | Decision 5 | `PAYROLL_LOAN_MAX_BASIC_MULTIPLE`, `PAYROLL_LOAN_MAX_INSTALMENTS` |
+| Whether an interest-free loan is a taxable benefit (treated as not taxable) | Decision 5 | not modelled yet |
+| Gratuity base is the unit's basic salary on the final payslip; service counts from `joined_on` | Decision 6 | `actions/payroll/runs.rs::gratuity`, `PAYROLL_GRATUITY_MIN_YEARS` |
+| Gratuity is not EPF/ETF liable and is kept out of the monthly APIT table (terminal benefits are taxed separately) | Decision 6 | `GRATUITY` row in `salary_components` |
+| Which amount moves a run to the longer chain (no threshold set; HoF alone by default) | Decision 4 | `PUT /api/payroll/approval-chains/payroll_run` |
 | Academy mentor payouts are paid by the MA unit's runs | Spec 5 | `PAYROLL_MENTOR_PAYOUT_UNIT` |
 | Variance flag at 10% change in net pay | Spec 4.5 | `PAYROLL_VARIANCE_THRESHOLD` |
 

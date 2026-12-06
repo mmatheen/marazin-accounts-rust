@@ -18,6 +18,16 @@ pub fn minutes(time: Time) -> i32 {
     i32::from(time.hour()) * 60 + i32::from(time.minute())
 }
 
+/// Whole years from `from` to `to`, counting `to` as a day worked.
+pub fn completed_years(from: Date, to: Date) -> i32 {
+    let end = to.tomorrow().unwrap_or(to);
+    let mut years = i32::from(end.year()) - i32::from(from.year());
+    if (end.month(), end.day()) < (from.month(), from.day()) {
+        years -= 1;
+    }
+    years.max(0)
+}
+
 /// The Sri Lankan year of assessment (April to March) that `date` falls in, by its starting year.
 pub fn tax_year_start(date: Date) -> i16 {
     if date.month() >= 4 {

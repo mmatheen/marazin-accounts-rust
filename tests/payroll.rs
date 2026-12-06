@@ -4,9 +4,10 @@ use app::models::payroll::{
 };
 use app::models::{BusinessUnit, Role, RoleAssignment, User};
 use laravel::http::client::Attachment;
-use laravel::model::create;
+use laravel::model::{create, update};
 use laravel::numeric::Decimal;
 use laravel::testing::prelude::*;
+use laravel::time::civil::date;
 
 struct Setup {
     academy: BusinessUnit,
@@ -109,7 +110,7 @@ async fn create_run(app: &Application, s: &Setup, unit: u64, extra: serde_json::
     run["id"].as_u64().unwrap()
 }
 
-/// Calculate, submit (no approval rule, so it is approved at once) and lock.
+/// Calculate, submit, approve as Head of Finance (the default chain) and lock.
 async fn run_through(app: &Application, s: &Setup, run: u64) {
     app.post(format!("/api/payroll/payroll-runs/{run}/calculation"))
         .acting_as(&s.officer)
@@ -121,8 +122,22 @@ async fn run_through(app: &Application, s: &Setup, run: u64) {
         .json(json!({}))
         .await
         .assert_ok();
+    approve_run(app, &s.finance, run).await;
     app.post(format!("/api/payroll/payroll-runs/{run}/lock"))
         .acting_as(&s.finance)
+        .json(json!({}))
+        .await
+        .assert_ok();
+}
+
+async fn approve_run(app: &Application, approver: &User, run: u64) {
+    let request = PayrollRun::find_or_fail(run)
+        .await
+        .unwrap()
+        .approval_request_id
+        .unwrap();
+    app.post(format!("/api/approvals/{request}/approve"))
+        .acting_as(approver)
         .json(json!({}))
         .await
         .assert_ok();
@@ -397,6 +412,97 @@ async fn locking_a_run_recovers_loan_instalments(app: Application) -> laravel::R
         .await?
         .unwrap();
     assert_eq!(payslip.net_pay, dec(82_000));
+    Ok(())
+}
+
+#[laravel::test]
+async fn loans_are_capped_by_basic_salary_instalments_and_one_at_a_time(app: Application) -> laravel::Result<()> {
+    let s = setup().await?;
+    let employee = hire(&app, &s, "1001", s.academy.id, 100_000).await;
+    let loan = |amount: &str, instalment: &str| {
+        json!({
+            "employee_id": employee.id,
+            "business_unit_id": s.academy.id,
+            "kind": "loan",
+            "amount": amount,
+            "instalment": instalment,
+            "recover_from": "2026-11-01",
+            "reason": "Medical",
+        })
+    };
+
+    app.post("/api/payroll/staff-loans")
+        .acting_as(&s.officer)
+        .json(loan("300001", "30000"))
+        .await
+        .assert_unprocessable()
+        .assert_invalid(&["amount"]);
+    app.post("/api/payroll/staff-loans")
+        .acting_as(&s.officer)
+        .json(loan("130000", "10000"))
+        .await
+        .assert_unprocessable()
+        .assert_invalid(&["instalment"]);
+    app.post("/api/payroll/staff-loans")
+        .acting_as(&s.officer)
+        .json(loan("300000", "25000"))
+        .await
+        .assert_created();
+    app.post("/api/payroll/staff-loans")
+        .acting_as(&s.officer)
+        .json(loan("10000", "10000"))
+        .await
+        .assert_unprocessable()
+        .assert_invalid(&["employee_id"]);
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_final_settlement_pays_gratuity_after_five_years(app: Application) -> laravel::Result<()> {
+    let s = setup().await?;
+    let long_serving = hire(&app, &s, "1001", s.academy.id, 100_000).await;
+    let recent = hire(&app, &s, "1002", s.academy.id, 100_000).await;
+    for (mut employee, joined_on) in [
+        (long_serving.clone(), date(2020, 3, 1)),
+        (recent.clone(), date(2022, 1, 1)),
+    ] {
+        update!(employee {
+            joined_on,
+            last_working_day: Some(date(2026, 11, 30)),
+        })
+        .await?;
+    }
+
+    for employee in [&long_serving, &recent] {
+        let run = create_run(
+            &app,
+            &s,
+            s.academy.id,
+            json!({ "kind": "final_settlement", "employee_id": employee.id }),
+        )
+        .await;
+        app.post(format!("/api/payroll/payroll-runs/{run}/calculation"))
+            .acting_as(&s.officer)
+            .json(json!({}))
+            .await
+            .assert_ok();
+    }
+
+    let gratuity = |payslip: &Payslip| {
+        payslip
+            .earnings
+            .0
+            .iter()
+            .find(|line| line.code == "GRATUITY")
+            .map(|line| line.amount.clone())
+    };
+    let six_years = Payslip::first_where(Payslip::employee_id.eq(long_serving.id))
+        .await?
+        .unwrap();
+    assert_eq!(gratuity(&six_years), Some(dec(300_000)));
+    assert_eq!(six_years.epf_base, dec(100_000));
+    let four_years = Payslip::first_where(Payslip::employee_id.eq(recent.id)).await?.unwrap();
+    assert_eq!(gratuity(&four_years), None);
     Ok(())
 }
 
