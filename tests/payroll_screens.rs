@@ -101,7 +101,27 @@ async fn every_payroll_screen_renders(app: Application) -> laravel::Result<()> {
         .acting_as(&s.officer)
         .await
         .assert_inertia()
-        .component("Payroll/Attendance/Index");
+        .component("Payroll/Attendance/Index")
+        .has("unmatched");
+    app.get("/payroll/settings")
+        .acting_as(&s.officer)
+        .await
+        .assert_redirect_to("/payroll/settings/pay-rules");
+    app.get("/payroll/settings/pay-rules")
+        .acting_as(&s.officer)
+        .await
+        .assert_inertia()
+        .component("Payroll/Settings/PayRules")
+        .has_count("employees", 1)
+        .has_count("employments", 1)
+        .equals("policy.multi_unit_policy", "combined");
+    app.get("/payroll/settings/statutory?period=2026-11&taxable_pay=250000")
+        .acting_as(&s.officer)
+        .await
+        .assert_inertia()
+        .component("Payroll/Settings/Statutory")
+        .has_count("rate_sets", 1)
+        .equals("check.monthly_apit", "8000");
     app.get("/payroll/leave")
         .acting_as(&s.officer)
         .await
@@ -259,5 +279,31 @@ async fn admins_change_payroll_approvers_on_screen(app: Application) -> laravel:
         .await
         .assert_inertia()
         .equals("chains.0.roles", json!([finance.id, ceo.id]));
+    Ok(())
+}
+
+#[laravel::test]
+async fn shifts_and_pay_rules_are_changed_on_screen(app: Application) -> laravel::Result<()> {
+    let s = setup().await?;
+    hire(&app, &s).await;
+    let employee = app::models::payroll::Employee::query().first_or_fail().await?;
+    let employment = app::models::payroll::Employment::query().first_or_fail().await?;
+
+    app.patch(format!("/payroll/settings/pay-rules/employees/{}", employee.id))
+        .acting_as(&s.officer)
+        .json(json!({ "shift_start": "09:00", "shift_end": "18:00", "grace_minutes": 10, "weekly_off_days": [] }))
+        .await
+        .assert_redirect();
+    app.patch(format!("/payroll/settings/pay-rules/employments/{}", employment.id))
+        .acting_as(&s.officer)
+        .json(json!({ "ot_rule": "multiple_of_hourly", "ot_rate": "1.5" }))
+        .await
+        .assert_redirect();
+
+    let employee = app::models::payroll::Employee::find_or_fail(employee.id).await?;
+    assert_eq!(employee.grace_minutes, 10);
+    assert!(employee.weekly_off_days.0.is_empty());
+    let employment = app::models::payroll::Employment::find_or_fail(employment.id).await?;
+    assert_eq!(employment.ot_rule, app::models::payroll::OtRule::MultipleOfHourly);
     Ok(())
 }

@@ -204,6 +204,9 @@ fn payroll_routes(route: &mut Router) {
     route.get("/attendance-days", attendance_days::index);
     route.post("/attendance-days", attendance_days::store);
     route.patch("/attendance-days/{attendance_day}", attendance_days::update);
+    route.post("/attendance-confirmations", attendance_confirmations::store);
+    route.get("/unmatched-device-ids", unmatched_device_ids::index);
+    route.post("/device-id-links", device_id_links::store);
 
     route.get("/staff-loans", staff_loans::index);
     route.post("/staff-loans", staff_loans::store);
@@ -236,6 +239,7 @@ fn payroll_routes(route: &mut Router) {
     route.post("/bank-file-templates", bank_file_templates::store);
     route.patch("/bank-file-templates/{bank_file_template}", bank_file_templates::update);
 
+    route.get("/apit-check", apit_checks::show);
     route.get("/approval-chains", approval_chains::index);
     route.put("/approval-chains/{transaction_type}", approval_chains::update);
 

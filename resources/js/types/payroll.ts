@@ -69,6 +69,10 @@ export interface Employment {
     ends_on: string | null;
     late_rule: string;
     ot_rule: string;
+    late_rate?: string | null;
+    ot_rate?: string | null;
+    hours_per_day?: string;
+    no_pay_divisor?: string;
     revisions: SalaryRevision[];
 }
 
@@ -139,7 +143,16 @@ export interface AttendanceDay {
     source: string;
     approval_status: ApprovalStatus;
     reason: string | null;
+    approval_request_id: number | null;
     rejection_reason: string | null;
+}
+
+/** A fingerprint ID whose punches belong to no employee yet. */
+export interface UnmatchedDeviceId {
+    device_user_id: string;
+    punch_count: number;
+    first_punch: string;
+    last_punch: string;
 }
 
 export interface AttendanceImport {
@@ -237,4 +250,44 @@ export interface ApprovalChain {
 export interface RoleOption {
     id: number;
     name: string;
+}
+
+export interface PayPolicy {
+    multi_unit_policy: string;
+    variance_threshold: number;
+    loan_max_basic_multiple: number;
+    loan_max_instalments: number;
+    gratuity_min_years: number;
+}
+
+export interface ApitCheckBand {
+    from: string;
+    to: string | null;
+    rate: string;
+    taxed: string;
+    tax: string;
+}
+
+export interface ApitCheck {
+    rates: string;
+    monthly_taxable: string;
+    annual_taxable: string;
+    annual_tax: string;
+    monthly_apit: string;
+    bands: ApitCheckBand[];
+    epf_base: string;
+    epf_employee: string;
+    epf_employer: string;
+    etf: string;
+}
+
+export interface StatutoryRateSet {
+    id: number;
+    effective_from: string;
+    label: string;
+    epf_employee: string;
+    epf_employer: string;
+    etf_employer: string;
+    apit_bands: { up_to: string | null; rate: string }[];
+    rounding: string;
 }

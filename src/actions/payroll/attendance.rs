@@ -300,3 +300,66 @@ async fn save_day(employee_id: u64, date: Date, day: Classified) -> laravel::Res
 
     Ok(())
 }
+
+/// A fingerprint ID that sent punches but belongs to no employee.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct UnmatchedId {
+    pub device_user_id: String,
+    pub punch_count: usize,
+    pub first_punch: Date,
+    pub last_punch: Date,
+}
+
+pub async fn unmatched_ids() -> laravel::Result<Vec<UnmatchedId>> {
+    let punches = AttendancePunch::query()
+        .filter(AttendancePunch::employee_id.is_null())
+        .order_by(AttendancePunch::punched_at.asc())
+        .get()
+        .await?;
+    let mut by_id: BTreeMap<String, UnmatchedId> = BTreeMap::new();
+    for punch in punches {
+        let date = punch.punched_at.date();
+        by_id
+            .entry(punch.device_user_id.clone())
+            .and_modify(|id| {
+                id.punch_count += 1;
+                id.last_punch = date;
+            })
+            .or_insert(UnmatchedId {
+                device_user_id: punch.device_user_id,
+                punch_count: 1,
+                first_punch: date,
+                last_punch: date,
+            });
+    }
+    Ok(by_id.into_values().collect())
+}
+
+/// Gives `employee` the fingerprint ID, claims the punches already imported under it and builds those days.
+pub async fn link_device_id(employee: &mut Employee, device_user_id: &str) -> laravel::Result<()> {
+    db::transaction(async |_| {
+        update!(employee {
+            attendance_device_user_id: Some(device_user_id.to_string()),
+        })
+        .await?;
+        let employee_id = employee.id;
+        db::query!(
+            "UPDATE attendance_punches SET employee_id = {employee_id}
+             WHERE device_user_id = {device_user_id} AND employee_id IS NULL"
+        )
+        .update()
+        .await?;
+        let dates: Vec<Date> = AttendancePunch::query()
+            .filter(AttendancePunch::employee_id.eq(employee_id))
+            .get()
+            .await?
+            .iter()
+            .map(|p| p.punched_at.date())
+            .collect();
+        if let (Some(from), Some(to)) = (dates.iter().min(), dates.iter().max()) {
+            rebuild(employee, *from, *to).await?;
+        }
+        Ok(())
+    })
+    .await
+}

@@ -1,7 +1,8 @@
 import { router } from '@inertiajs/react';
 import { useState } from 'react';
 
-import { Button, Field, Input, Modal, Panel, Select, Table, Tabs, formatMoney } from '@/components/ui';
+import { Button, Checkbox, Field, Input, Modal, Panel, Select, Table, formatMoney } from '@/components/ui';
+import SettingsTabs from '@/components/payroll/SettingsTabs';
 import PayrollLayout from '@/layouts/PayrollLayout';
 import type { ApprovalChain, PayrollApprovalType, RoleOption } from '@/types/payroll';
 
@@ -34,10 +35,7 @@ export default function ApprovalRules({ chains, roles }: Props) {
             title="Payroll settings"
             description="Who approves payroll work. Each request goes to the roles in order; a larger amount can need more approvers."
         >
-            <Tabs
-                value="approvals"
-                items={[{ value: 'approvals', label: 'Approval rules', href: '/payroll/settings/approval-rules' }]}
-            />
+            <SettingsTabs value="approvals" />
             <Panel flush>
                 <Table head={['Request', 'Approvers', 'Larger amounts', '']}>
                     {chains.map((chain) => (
@@ -143,10 +141,11 @@ function ChainForm({ chain, roles, onClose }: { chain: ApprovalChain; roles: Rol
                     {errors.roles && <p className="mt-1 text-[12px] text-bad">{errors.roles}</p>}
                 </div>
                 {label.amount && (
-                    <label className="flex items-center gap-2 text-sm">
-                        <input type="checkbox" checked={larger} onChange={(event) => setLarger(event.target.checked)} />
-                        Larger amounts need different approvers
-                    </label>
+                    <Checkbox
+                        label="Larger amounts need different approvers"
+                        checked={larger}
+                        onChange={(event) => setLarger(event.target.checked)}
+                    />
                 )}
                 {larger && label.amount && (
                     <div className="grid gap-3">

@@ -6,8 +6,10 @@ pub mod attendance;
 pub mod employees;
 pub mod leave;
 pub mod loans;
+pub mod pay_rules;
 pub mod reports;
 pub mod runs;
+pub mod statutory;
 
 use laravel::prelude::*;
 use serde::Serialize;

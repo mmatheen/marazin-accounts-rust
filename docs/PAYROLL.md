@@ -23,8 +23,11 @@ is exported for Zoho Books (spec 4.6). Posting through `crate::actions::ledger` 
 
 1. Import the fingerprint file: `POST /api/payroll/attendance-imports` (multipart `file`). Punches are stored once,
    then each employee's days are rebuilt. Late arrivals, half days, absences and missed punches become exceptions.
-2. Resolve exceptions: `PATCH /api/payroll/attendance-days/{id}` sends a correction for approval. Approved leave turns
-   absences into leave.
+2. Resolve exceptions: `PATCH /api/payroll/attendance-days/{id}` sends a correction for approval, and
+   `POST /attendance-confirmations` (`day_ids`, `reason`) accepts several machine exceptions as recorded in one go.
+   Approved leave turns absences into leave. Punches from a fingerprint ID nobody has are listed by
+   `GET /unmatched-device-ids`; `POST /device-id-links` (`device_user_id`, `employee_id`) gives the ID to that person
+   and builds their days. On screen this is the Attendance › Exceptions tab.
 3. Create the run: `POST /api/payroll/payroll-runs` with `business_unit_id` and `period` (`2026-11`). Add variable pay
    (commission, OT hours, incentives, arrears) with `POST /payroll-runs/{id}/inputs`.
 4. Calculate: `POST /payroll-runs/{id}/calculation`. This is refused while any attendance day in the window is still
@@ -60,6 +63,14 @@ which a longer chain applies instead. For a run the amount is its net pay. Both 
 (needs Approvals › Edit company-wide). An empty `roles` list approves at once. Requests already waiting keep the chain
 they started with. The seeder adds COO and CEO roles; assign them to the right people under user roles. Chains are
 stored as company-wide approval rules (`src/actions/payroll/approval_chains.rs`).
+
+### Payroll settings screen
+
+`/payroll/settings` has three tabs. **Pay rules** shows each person's shift (start, end, grace, half day, overtime
+start, days off) and each employment's late, overtime and no-pay rules, and lists the company settings kept in
+`.env`. **EPF, ETF and APIT** lists the rate sets and has the APIT checker
+(`GET /api/payroll/apit-check?period=2026-11&taxable_pay=250000[&epf_base=]`), which shows APIT band by band plus
+EPF and ETF, using the same engine as a run. **Approval rules** edits the approval chains.
 
 ## Settled decisions
 
