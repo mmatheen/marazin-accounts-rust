@@ -28,7 +28,10 @@ const kinds: RunKind[] = ['regular', 'bonus', 'arrears', 'final_settlement', 'co
 
 export default function RunsIndex({ runs, people, units }: Props) {
     return (
-        <PayrollLayout title="Payroll runs">
+        <PayrollLayout
+            title="Payroll runs"
+            description="One run per unit per month, plus off-cycle runs for bonuses, arrears and final settlements."
+        >
             <Card title="Start a run">
                 <Form action="/payroll/runs" method="post" className="grid gap-3 md:grid-cols-6">
                     {({ errors, processing }) => (
@@ -69,7 +72,10 @@ export default function RunsIndex({ runs, people, units }: Props) {
                     {runs.map((run) => (
                         <tr key={run.id}>
                             <Cell>
-                                <Link href={`/payroll/runs/${run.id}`} className="font-medium text-zinc-900 underline">
+                                <Link
+                                    href={`/payroll/runs/${run.id}`}
+                                    className="font-medium text-[var(--unit)] hover:underline"
+                                >
                                     {formatMonth(run.period)}
                                 </Link>
                             </Cell>
