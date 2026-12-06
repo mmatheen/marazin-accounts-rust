@@ -6,9 +6,10 @@ use crate::models::academy::{Enrolment, Refund, RefundSettlement};
 use crate::models::{Action, ApprovalStatus, User};
 
 #[laravel::query]
+#[derive(Default)]
 pub struct RefundFilters {
-    enrolment_id: Option<u64>,
-    approval_status: Option<ApprovalStatus>,
+    pub enrolment_id: Option<u64>,
+    pub approval_status: Option<ApprovalStatus>,
 }
 
 #[laravel::input]

@@ -16,10 +16,12 @@ use crate::models::payroll::{
     SalaryComponent, SalaryRevision, StaffLoan, StatutoryRateSet, Variability,
 };
 use crate::models::{TransactionType, User};
-use crate::support::payroll::dates::each_day;
+use crate::support::payroll::dates::{completed_years, each_day};
 use crate::support::payroll::money::{from_engine, to_engine, zero};
 
 use super::{attendance, leave, mentor_payouts};
+
+pub const GRATUITY: &str = "GRATUITY";
 
 /// Works out every payslip in a draft run with the payroll engine and replaces the run's previous draft figures.
 ///
@@ -340,6 +342,9 @@ async fn calculate_one(
             .map(|l| engine::PayLine::new(&l.component, to_engine(&l.amount)))
             .collect();
         lines.extend(variable_lines(run, employee, other, &mut warnings).await?);
+        if run.kind == RunKind::FinalSettlement && other.business_unit_id == run.business_unit_id {
+            lines.extend(gratuity(employee, other, &lines, period_end, &mut warnings));
+        }
 
         let rules = pay_rules(other, employee, run)?;
         let ot_hours = if !ot_assigned && other.ot_rule != OtRule::NotEligible {
@@ -479,6 +484,28 @@ async fn variable_lines(
         lines.push(engine::PayLine::new(mentor_payouts::COMPONENT, mentor));
     }
     Ok(lines)
+}
+
+/// Gratuity at exit (decision 6): half a month's basic for each completed year, once the leaver has served the
+/// minimum years. GUESS: the base is this unit's basic salary on the payslip, and service counts from `joined_on`.
+fn gratuity(
+    employee: &Employee,
+    employment: &Employment,
+    lines: &[engine::PayLine],
+    period_end: Date,
+    warnings: &mut Vec<String>,
+) -> Option<engine::PayLine> {
+    let left_on = employee.last_working_day.or(employment.ends_on).unwrap_or(period_end);
+    let years = completed_years(employee.joined_on, left_on);
+    if years < Payroll::current().gratuity_min_years as i32 {
+        return None;
+    }
+    let basic: rust_decimal::Decimal = lines.iter().filter(|l| l.component == "BASIC").map(|l| l.amount).sum();
+    let amount = (basic * rust_decimal::Decimal::from(years) / rust_decimal::Decimal::from(2)).round_dp(2);
+    warnings.push(format!(
+        "Gratuity: {years} completed years at half of {basic} basic each."
+    ));
+    Some(engine::PayLine::new(GRATUITY, amount))
 }
 
 async fn locked_run_ids(unit: u64, period: Date) -> laravel::Result<Vec<u64>> {

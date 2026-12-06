@@ -1,6 +1,7 @@
 //! Payroll REST API (spec section 4), mounted under `/api/payroll`.
 
 pub mod apit_certificates;
+pub mod approval_chains;
 pub mod attendance_builds;
 pub mod attendance_days;
 pub mod attendance_imports;

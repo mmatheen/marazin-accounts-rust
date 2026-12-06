@@ -8,12 +8,13 @@ use crate::models::academy::{Enrolment, Payment, PaymentMethod};
 use crate::models::{Action, User};
 
 #[laravel::query]
+#[derive(Default)]
 pub struct PaymentFilters {
-    enrolment_id: Option<u64>,
-    student_id: Option<u64>,
-    from: Option<Date>,
-    to: Option<Date>,
-    method: Option<PaymentMethod>,
+    pub enrolment_id: Option<u64>,
+    pub student_id: Option<u64>,
+    pub from: Option<Date>,
+    pub to: Option<Date>,
+    pub method: Option<PaymentMethod>,
 }
 
 #[laravel::input]
