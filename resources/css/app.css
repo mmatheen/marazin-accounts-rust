@@ -7,8 +7,129 @@
 @source not '../../target';
 
 @theme {
-    --font-sans:
-        'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
+
+    --color-canvas: #f3f4f6;
+    --color-surface: #ffffff;
+    --color-sunken: #f7f8fa;
+    --color-ink: #17202b;
+    --color-muted: #586372;
+    --color-faint: #8a94a3;
+    --color-rule: #e1e5ea;
+    --color-rule-strong: #c8cfd8;
+
+    --color-academy: #0e5a43;
+    --color-academy-soft: #e2efe9;
+    --color-software: #2b3a8c;
+    --color-software-soft: #e6e9f6;
+    --color-group: #374150;
+    --color-group-soft: #e7e9ed;
+
+    --color-ok: #17733a;
+    --color-ok-soft: #e4f3e8;
+    --color-warn: #8a5800;
+    --color-warn-soft: #fff1cc;
+    --color-bad: #b42318;
+    --color-bad-soft: #fde9e7;
+    --color-info: #1f5fa8;
+    --color-info-soft: #e6effa;
+}
+
+@layer base {
+    :root {
+        color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+        :root:not([data-theme='light']) {
+            color-scheme: dark;
+            --color-canvas: #0f1318;
+            --color-surface: #171c23;
+            --color-sunken: #12161c;
+            --color-ink: #e8ebef;
+            --color-muted: #a3adba;
+            --color-faint: #7a8594;
+            --color-rule: #262d37;
+            --color-rule-strong: #364050;
+            --color-academy: #1f8a68;
+            --color-academy-soft: #12302a;
+            --color-software: #5a6be0;
+            --color-software-soft: #1c2244;
+            --color-group: #2c3440;
+            --color-group-soft: #232a34;
+            --color-ok: #4cc27a;
+            --color-ok-soft: #13301f;
+            --color-warn: #f0b545;
+            --color-warn-soft: #33270c;
+            --color-bad: #f2766b;
+            --color-bad-soft: #3a1714;
+            --color-info: #6aa8f0;
+            --color-info-soft: #14263c;
+        }
+    }
+    :root[data-theme='dark'] {
+        color-scheme: dark;
+        --color-canvas: #0f1318;
+        --color-surface: #171c23;
+        --color-sunken: #12161c;
+        --color-ink: #e8ebef;
+        --color-muted: #a3adba;
+        --color-faint: #7a8594;
+        --color-rule: #262d37;
+        --color-rule-strong: #364050;
+        --color-academy: #1f8a68;
+        --color-academy-soft: #12302a;
+        --color-software: #5a6be0;
+        --color-software-soft: #1c2244;
+        --color-group: #2c3440;
+        --color-group-soft: #232a34;
+        --color-ok: #4cc27a;
+        --color-ok-soft: #13301f;
+        --color-warn: #f0b545;
+        --color-warn-soft: #33270c;
+        --color-bad: #f2766b;
+        --color-bad-soft: #3a1714;
+        --color-info: #6aa8f0;
+        --color-info-soft: #14263c;
+    }
+    html,
+    body {
+        background: var(--color-canvas);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        font-size: 14px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+    }
+    .num {
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+        white-space: nowrap;
+    }
+    :focus-visible {
+        outline: 2px solid var(--unit, var(--color-info));
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        * {
+            transition: none !important;
+            animation: none !important;
+        }
+    }
+}
+
+@media print {
+    .no-print {
+        display: none !important;
+    }
+    body {
+        background: #fff;
+    }
+    .print-sheet {
+        box-shadow: none !important;
+        border: none !important;
+        margin: 0 !important;
+        max-width: none !important;
+    }
 }

@@ -1,4 +1,4 @@
-import { Form, Link } from '@inertiajs/react';
+import { Form } from '@inertiajs/react';
 import { useState } from 'react';
 
 import {
@@ -17,6 +17,7 @@ import {
     secondaryButtonClass,
     unitCode,
 } from '@/components/payroll/ui';
+import { Stepper } from '@/components/ui';
 import PayrollLayout from '@/layouts/PayrollLayout';
 import type { PayrollRun, Payslip, Person, RunInput, SalaryComponent, Unit } from '@/types/payroll';
 
@@ -28,6 +29,21 @@ interface Props {
     units: Unit[];
 }
 
+const runSteps = ['Draft', 'Calculated', 'Approved', 'Locked', 'Payslips sent'] as const;
+
+function runProgress(run: Props['run']): number {
+    if (run.payslips.some((payslip) => payslip.delivery_status)) return 5;
+    const reached: Record<string, number> = {
+        draft: 1,
+        rejected: 1,
+        calculated: 2,
+        pending_approval: 2,
+        approved: 3,
+        locked: 4,
+    };
+    return reached[run.status] ?? 0;
+}
+
 export default function RunShow({ run, inputs, components, people, units }: Props) {
     const editable = run.status === 'draft' || run.status === 'calculated' || run.status === 'rejected';
     const variable = components.filter((c) => c.is_active && (c.variability === 'variable' || run.kind !== 'regular'));
@@ -35,8 +51,13 @@ export default function RunShow({ run, inputs, components, people, units }: Prop
 
     return (
         <PayrollLayout
-            title={`${unitCode(units, run.business_unit_id)} · ${formatMonth(run.period)} · ${humanize(run.kind)} run`}
+            title={`${formatMonth(run.period)} · ${humanize(run.kind)} run`}
+            description={
+                units.find((unit) => unit.id === run.business_unit_id)?.name ?? unitCode(units, run.business_unit_id)
+            }
+            back={{ href: '/payroll/runs', label: 'Payroll runs' }}
         >
+            <Stepper steps={runSteps} done={runProgress(run)} />
             <Card
                 title="Run"
                 actions={
@@ -98,7 +119,7 @@ export default function RunShow({ run, inputs, components, people, units }: Prop
                                 method="delete"
                                 onBefore={() => window.confirm('Delete this run and its payslips?')}
                             >
-                                <button type="submit" className="text-sm text-red-700 underline">
+                                <button type="submit" className="text-sm text-bad underline">
                                     Delete
                                 </button>
                             </Form>
@@ -120,12 +141,12 @@ export default function RunShow({ run, inputs, components, people, units }: Prop
                         ['Attendance', `${run.attendance_from} to ${run.attendance_to}`],
                     ].map(([label, value]) => (
                         <div key={label}>
-                            <dt className="text-xs text-zinc-500">{label}</dt>
-                            <dd className="tabular-nums text-zinc-900">{value}</dd>
+                            <dt className="text-xs text-muted">{label}</dt>
+                            <dd className="tabular-nums text-ink">{value}</dd>
                         </div>
                     ))}
                 </dl>
-                <p className="mt-3 text-xs text-zinc-500">
+                <p className="mt-3 text-xs text-muted">
                     Pay date {run.pay_date}.
                     {run.kind !== 'regular' &&
                         run.kind !== 'final_settlement' &&
@@ -147,7 +168,7 @@ export default function RunShow({ run, inputs, components, people, units }: Prop
                             <Cell>
                                 {editable && (
                                     <Form action={`/payroll/runs/${run.id}/inputs/${input.id}`} method="delete">
-                                        <button type="submit" className="text-xs text-red-700 underline">
+                                        <button type="submit" className="text-xs text-bad underline">
                                             Remove
                                         </button>
                                     </Form>
@@ -161,7 +182,7 @@ export default function RunShow({ run, inputs, components, people, units }: Prop
                         action={`/payroll/runs/${run.id}/inputs`}
                         method="post"
                         resetOnSuccess
-                        className="mt-4 grid gap-3 border-t border-zinc-100 pt-4 md:grid-cols-6"
+                        className="mt-4 grid gap-3 border-t border-rule pt-4 md:grid-cols-6"
                     >
                         {({ errors, processing }) => (
                             <>
@@ -206,19 +227,17 @@ export default function RunShow({ run, inputs, components, people, units }: Prop
                     {run.payslips.map((payslip) => {
                         const outliers = payslip.variance.filter((v) => v.outlier);
                         return [
-                            <tr key={payslip.id} className={outliers.length ? 'bg-amber-50/60' : ''}>
+                            <tr key={payslip.id} className={outliers.length ? 'bg-warn-soft/60' : ''}>
                                 <Cell>
                                     <button
                                         type="button"
                                         onClick={() => setOpen(open === payslip.id ? null : payslip.id)}
-                                        className="text-left font-medium text-zinc-900 underline"
+                                        className="text-left font-medium text-[var(--unit)] hover:underline"
                                     >
                                         {personName(people, payslip.employee_id)}
                                     </button>
                                     {payslip.warnings.length > 0 && (
-                                        <div className="text-xs text-amber-700">
-                                            {payslip.warnings.length} warning(s)
-                                        </div>
+                                        <div className="text-xs text-warn">{payslip.warnings.length} warning(s)</div>
                                     )}
                                 </Cell>
                                 <Cell right>{formatMoney(payslip.gross_earnings)}</Cell>
@@ -228,7 +247,7 @@ export default function RunShow({ run, inputs, components, people, units }: Prop
                                 <Cell right>{formatMoney(payslip.net_pay)}</Cell>
                                 <Cell>
                                     {outliers.map((v) => (
-                                        <div key={v.field} className="text-xs text-amber-800">
+                                        <div key={v.field} className="text-xs text-warn">
                                             {humanize(v.field)} {Number(v.change) > 0 ? '+' : ''}
                                             {formatMoney(v.change)}
                                         </div>
@@ -244,7 +263,7 @@ export default function RunShow({ run, inputs, components, people, units }: Prop
                             </tr>,
                             open === payslip.id && (
                                 <tr key={`${payslip.id}-detail`}>
-                                    <td colSpan={8} className="bg-zinc-50 px-4 py-3">
+                                    <td colSpan={8} className="bg-sunken px-4 py-3">
                                         <PayslipDetail payslip={payslip} />
                                     </td>
                                 </tr>
@@ -253,12 +272,6 @@ export default function RunShow({ run, inputs, components, people, units }: Prop
                     })}
                 </Table>
             </Card>
-
-            <p className="text-sm">
-                <Link href="/payroll/runs" className="text-zinc-600 underline">
-                    All runs
-                </Link>
-            </p>
         </PayrollLayout>
     );
 }
@@ -269,7 +282,7 @@ function PayslipDetail({ payslip }: { payslip: Payslip }) {
             <Lines title="Earnings" lines={payslip.earnings} />
             <Lines title="Deductions" lines={payslip.deductions} />
             <div>
-                <h3 className="mb-1 text-xs font-semibold uppercase text-zinc-500">Employer</h3>
+                <h3 className="mb-1 text-xs font-semibold uppercase text-muted">Employer</h3>
                 <div className="flex justify-between">
                     <span>EPF 12%</span>
                     <span className="tabular-nums">{formatMoney(payslip.epf_employer)}</span>
@@ -282,14 +295,12 @@ function PayslipDetail({ payslip }: { payslip: Payslip }) {
                     <p className="mt-2 text-xs">No-pay days: {Number(payslip.no_pay_days)}</p>
                 )}
                 {payslip.warnings.map((warning) => (
-                    <p key={warning} className="mt-2 text-xs text-amber-700">
+                    <p key={warning} className="mt-2 text-xs text-warn">
                         {warning}
                     </p>
                 ))}
                 {payslip.delivery_status && (
-                    <p className="mt-2 text-xs text-zinc-500">
-                        Delivery: {payslip.delivery_status.replaceAll(',', ', ')}
-                    </p>
+                    <p className="mt-2 text-xs text-muted">Delivery: {payslip.delivery_status.replaceAll(',', ', ')}</p>
                 )}
             </div>
         </div>
@@ -299,7 +310,7 @@ function PayslipDetail({ payslip }: { payslip: Payslip }) {
 function Lines({ title, lines }: { title: string; lines: { code: string; name: string; amount: string }[] }) {
     return (
         <div>
-            <h3 className="mb-1 text-xs font-semibold uppercase text-zinc-500">{title}</h3>
+            <h3 className="mb-1 text-xs font-semibold uppercase text-muted">{title}</h3>
             {lines.map((line) => (
                 <div key={line.code} className="flex justify-between">
                     <span>{line.name}</span>

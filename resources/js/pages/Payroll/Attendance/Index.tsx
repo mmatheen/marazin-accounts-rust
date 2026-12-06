@@ -26,7 +26,10 @@ const statuses: DayStatus[] = ['present', 'half_day', 'absent', 'leave', 'holida
 
 export default function AttendanceIndex({ exceptions, imports, people }: Props) {
     return (
-        <PayrollLayout title="Attendance">
+        <PayrollLayout
+            title="Attendance"
+            description="Daily attendance by employee: fingerprint imports, manual corrections and the month build that feeds payroll."
+        >
             <div className="grid gap-6 md:grid-cols-2">
                 <Card title="Import the fingerprint file">
                     <Form action="/payroll/attendance-imports" method="post" resetOnSuccess className="space-y-3">
@@ -57,7 +60,7 @@ export default function AttendanceIndex({ exceptions, imports, people }: Props) 
                                         Rebuild
                                     </button>
                                 </div>
-                                <p className="text-xs text-zinc-500 md:col-span-3">
+                                <p className="text-xs text-muted md:col-span-3">
                                     Use after changing holidays, shifts or approved leave. Days corrected by hand are
                                     kept.
                                 </p>
@@ -81,12 +84,12 @@ export default function AttendanceIndex({ exceptions, imports, people }: Props) 
                                     <Badge value={day.approval_status} />
                                     <span>{humanize(day.exception ?? day.status)}</span>
                                 </div>
-                                <div className="mt-1 text-xs text-zinc-500">
+                                <div className="mt-1 text-xs text-muted">
                                     In {day.first_in?.slice(0, 5) ?? '—'} · Out {day.last_out?.slice(0, 5) ?? '—'}
                                     {day.late_minutes > 0 && ` · ${day.late_minutes} min late`}
                                 </div>
                                 {day.rejection_reason && (
-                                    <div className="mt-1 text-xs text-red-600">Rejected: {day.rejection_reason}</div>
+                                    <div className="mt-1 text-xs text-bad">Rejected: {day.rejection_reason}</div>
                                 )}
                             </Cell>
                             <Cell>
@@ -98,7 +101,7 @@ export default function AttendanceIndex({ exceptions, imports, people }: Props) 
             </Card>
 
             <Card title="Enter a day by hand">
-                <p className="mb-3 text-sm text-zinc-600">
+                <p className="mb-3 text-sm text-muted">
                     For a day the machine missed. It is sent for approval like a correction.
                 </p>
                 <Form
