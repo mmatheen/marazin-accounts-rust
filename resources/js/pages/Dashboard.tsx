@@ -23,6 +23,18 @@ interface UnitPayroll {
     previous: PayrollRun | null;
 }
 
+interface UnitMonth {
+    business_unit_id: number;
+    revenue: string | null;
+    net_profit: string | null;
+}
+
+interface Finance {
+    units: UnitMonth[];
+    bank_and_cash: string | null;
+    outstanding: string | null;
+}
+
 interface Props {
     name: string;
     month: string;
@@ -30,6 +42,7 @@ interface Props {
     waiting: number;
     payroll: UnitPayroll[];
     people: number;
+    finance: Finance | null;
 }
 
 const steps = ['Draft', 'Calculated', 'Approved', 'Locked'] as const;
@@ -69,7 +82,7 @@ function useGreeting(name: string): string {
     return greeting;
 }
 
-export default function Dashboard({ name, month, previous_month, waiting, payroll, people }: Props) {
+export default function Dashboard({ name, month, previous_month, waiting, payroll, people, finance }: Props) {
     const { units = [], unit } = usePage().props;
     const greeting = useGreeting(name);
     const unitOf = (id: number) => units.find((candidate) => candidate.id === id);
@@ -96,6 +109,8 @@ export default function Dashboard({ name, month, previous_month, waiting, payrol
     return (
         <AppLayout>
             <PageHeader title={greeting} description={`${monthLabel(month)} · ${scope}`} />
+
+            {finance && <FinanceStrip finance={finance} unit={unit ?? null} />}
 
             <FigureStrip>
                 <Figure label="People on payroll" value={people} sub="Active employment this month" />
@@ -255,5 +270,39 @@ export default function Dashboard({ name, month, previous_month, waiting, payrol
                 </Panel>
             )}
         </AppLayout>
+    );
+}
+
+function FinanceStrip({ finance, unit }: { finance: Finance; unit: number | null }) {
+    const rows = finance.units.filter((row) => unit === null || row.business_unit_id === unit);
+    const total = (pick: (row: UnitMonth) => string | null) => {
+        const values = rows.map(pick).filter((value): value is string => value !== null);
+        return values.length ? formatLkr(values.reduce((sum, value) => sum + Number(value), 0)) : '—';
+    };
+    const profit = rows.reduce((sum, row) => sum + Number(row.net_profit ?? 0), 0);
+    const companyWide = unit === null ? undefined : 'Company total, all your units';
+    return (
+        <FigureStrip>
+            <Figure
+                label="Cash and bank"
+                value={finance.bank_and_cash === null ? '—' : formatLkr(finance.bank_and_cash)}
+                sub={companyWide ?? 'All accounts today'}
+            />
+            <Figure
+                label="Owed to us"
+                value={finance.outstanding === null ? '—' : formatLkr(finance.outstanding)}
+                sub={companyWide ?? 'Unpaid invoices and fees'}
+            />
+            <Figure label="Income this month" value={total((row) => row.revenue)} sub="Month to date" />
+            <Figure
+                label="Profit this month"
+                value={<span className={profit < 0 ? 'text-bad' : ''}>{total((row) => row.net_profit)}</span>}
+                sub={
+                    <Link href="/accounting/reports" className="hover:underline">
+                        Financial reports
+                    </Link>
+                }
+            />
+        </FigureStrip>
     );
 }
