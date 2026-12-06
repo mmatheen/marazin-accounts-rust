@@ -54,7 +54,8 @@ async fn a_company_wide_user_starts_in_the_company_view(app: Application) -> lar
         .has_count("units", 2)
         .equals("unit", json!(null))
         .has_count("permissions", 15)
-        .has_count("payroll", 2);
+        .has_count("payroll", 2)
+        .has_count("finance.units", 2);
 
     Ok(())
 }
