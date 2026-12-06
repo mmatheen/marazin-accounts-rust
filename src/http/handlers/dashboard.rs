@@ -5,7 +5,7 @@ use serde::Serialize;
 
 use crate::access;
 use crate::approvals;
-use crate::http::handlers::selected_unit;
+use crate::http::handlers::{owner_dashboard, selected_unit};
 use crate::models::payroll::{Employment, PayrollRun, RunKind};
 use crate::models::{Action, BusinessUnit, Module, User};
 
@@ -65,6 +65,15 @@ pub async fn show(Authenticated(user): Authenticated<User>, session: Session) ->
     people.sort_unstable();
     people.dedup();
 
+    let finance = if access::units_for(&user, Module::Reports, Action::View)
+        .await?
+        .is_empty()
+    {
+        None
+    } else {
+        Some(owner_dashboard::for_user(&user).await?)
+    };
+
     Ok(inertia::render(
         "Dashboard",
         props! {
@@ -74,6 +83,7 @@ pub async fn show(Authenticated(user): Authenticated<User>, session: Session) ->
             waiting,
             payroll,
             people => people.len(),
+            finance,
         },
     ))
 }
