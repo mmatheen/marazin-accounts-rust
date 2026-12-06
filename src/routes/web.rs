@@ -5,7 +5,7 @@ use crate::http::handlers::payroll::{
     apit_certificates, bank_files, payroll_journals, payroll_reports, payslip_pdfs, statutory_returns,
 };
 use crate::http::handlers::payroll_web::{attendance, employees, leave, loans, reports, runs};
-use crate::http::handlers::{dashboard, sessions, welcome};
+use crate::http::handlers::{dashboard, selected_unit, sessions, welcome};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
@@ -18,6 +18,7 @@ pub fn routes(route: &mut Router) {
     route.middleware(Authenticate).group(|route| {
         route.get("/dashboard", dashboard::show);
         route.post("/logout", sessions::destroy);
+        route.put("/selected-unit", selected_unit::update);
 
         route.prefix("/payroll").group(payroll_routes);
     });

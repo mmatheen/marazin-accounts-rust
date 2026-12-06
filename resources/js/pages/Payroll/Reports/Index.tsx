@@ -38,7 +38,10 @@ export default function ReportsIndex({ runs, people, units }: Props) {
     );
 
     return (
-        <PayrollLayout title="Returns and reports">
+        <PayrollLayout
+            title="Statutory returns and reports"
+            description="EPF, ETF and APIT returns and payroll reports from locked runs."
+        >
             <Card title="Monthly">
                 <div className="mb-4 max-w-48">
                     <Field label="Month">
@@ -57,7 +60,7 @@ export default function ReportsIndex({ runs, people, units }: Props) {
                     {link(`/payroll/reports/cost?period=${period}&format=csv`, 'Cost by unit and department')}
                     {link(`/payroll/reports/statutory?period=${period}&format=csv`, 'Statutory summary')}
                 </div>
-                <p className="mt-3 text-xs text-zinc-500">
+                <p className="mt-3 text-xs text-muted">
                     Returns cover locked runs of both units for the month. The year-to-date report below runs to this
                     month.
                 </p>

@@ -51,6 +51,7 @@ pub mod quotation_submissions;
 pub mod quotations;
 pub mod recurring_invoices;
 pub mod recurring_journals;
+pub mod selected_unit;
 pub mod sessions;
 pub mod tax_settings;
 pub mod trial_balances;

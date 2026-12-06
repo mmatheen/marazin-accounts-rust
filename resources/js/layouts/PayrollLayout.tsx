@@ -2,18 +2,28 @@ import type { ReactNode } from 'react';
 
 import AppLayout from '@/layouts/AppLayout';
 
-const sections = [
-    { href: '/payroll/runs', label: 'Payroll runs' },
-    { href: '/payroll/employees', label: 'Employees' },
-    { href: '/payroll/attendance', label: 'Attendance' },
-    { href: '/payroll/leave', label: 'Leave' },
-    { href: '/payroll/loans', label: 'Loans and advances' },
-    { href: '/payroll/reports', label: 'Returns and reports' },
-];
-
-export default function PayrollLayout({ title, children }: { title: string; children: ReactNode }) {
+// The payroll sections live in the sidebar's Payroll group, so this layout only adds payroll's page-level errors.
+export default function PayrollLayout({
+    title,
+    description,
+    actions,
+    back,
+    children,
+}: {
+    title: ReactNode;
+    description?: ReactNode;
+    actions?: ReactNode;
+    back?: { href: string; label: string };
+    children: ReactNode;
+}) {
     return (
-        <AppLayout title={title} sections={sections} pageErrorKeys={['run', 'period']}>
+        <AppLayout
+            title={title}
+            description={description}
+            actions={actions}
+            back={back}
+            pageErrorKeys={['run', 'period']}
+        >
             {children}
         </AppLayout>
     );
