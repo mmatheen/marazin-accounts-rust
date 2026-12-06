@@ -113,12 +113,14 @@ export default function ReportsShow({ tab, report, budgets, budget, units, accou
         params.set('format', format);
         return `/accounting/reports/${tab}/export?${params}`;
     };
-    const isStatement = !['receivables-aging', 'payables-aging', 'budget-vs-actual'].includes(tab);
+    const isStatement = tab !== 'budget-vs-actual';
+    const isAging = tab === 'receivables-aging' || tab === 'payables-aging';
+    const pointInTime = isAging || tab === 'balance-sheet';
 
     return (
         <AppLayout title="Financial reports" pageErrorKeys={['account_id']}>
             <p className="text-sm text-muted">
-                Statements from the ledger for one unit or the whole company, on accrual or cash basis.
+                Statements from the ledger and what is owed to and by us, for one unit or the whole company.
             </p>
 
             <Tabs
@@ -149,7 +151,7 @@ export default function ReportsShow({ tab, report, budgets, budget, units, accou
                             ))}
                         </select>
                     </Field>
-                    {tab !== 'balance-sheet' && (
+                    {!pointInTime && (
                         <Field label="From">
                             <input
                                 name="from"
@@ -159,10 +161,10 @@ export default function ReportsShow({ tab, report, budgets, budget, units, accou
                             />
                         </Field>
                     )}
-                    <Field label={tab === 'balance-sheet' ? 'As at' : 'To'}>
+                    <Field label={pointInTime ? 'As at' : 'To'}>
                         <input name="to" type="date" defaultValue={query.get('to') ?? ''} className={inputClass} />
                     </Field>
-                    {tab !== 'cash-flow' && (
+                    {tab !== 'cash-flow' && !isAging && (
                         <Field label="Basis">
                             <select name="basis" defaultValue={query.get('basis') ?? 'accrual'} className={inputClass}>
                                 <option value="accrual">Accrual</option>
@@ -232,16 +234,6 @@ export default function ReportsShow({ tab, report, budgets, budget, units, accou
                         <p className="text-sm text-muted">Choose an account to see its general ledger.</p>
                     </Card>
                 ))}
-
-            {(tab === 'receivables-aging' || tab === 'payables-aging') && (
-                <Card>
-                    <p className="text-sm font-medium text-ink">Not available yet</p>
-                    <p className="text-sm text-muted">
-                        {tab === 'receivables-aging' ? 'What clients owe' : 'What we owe vendors'}, by age, will show
-                        here once the aging report is added to the ledger.
-                    </p>
-                </Card>
-            )}
 
             {tab === 'budget-vs-actual' && (
                 <>

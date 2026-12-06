@@ -3,7 +3,7 @@
 use laravel::prelude::*;
 
 use crate::http::handlers::management_web::{budgets, investors, monthly_figures, reports};
-use crate::http::handlers::{budget_variance_exports, financial_reports, investor_statement_exports};
+use crate::http::handlers::{budget_variance_exports, investor_statement_exports};
 
 pub fn routes(route: &mut Router) {
     route.get("/investors", investors::index);
@@ -32,7 +32,7 @@ pub fn routes(route: &mut Router) {
 
         route.get("/reports", reports::index);
         route.get("/reports/{tab}", reports::show);
-        route.get("/reports/{statement}/export", financial_reports::show);
+        route.get("/reports/{tab}/export", reports::export);
 
         route.get("/monthly-figures", monthly_figures::index);
         route.put("/monthly-figures", monthly_figures::store);

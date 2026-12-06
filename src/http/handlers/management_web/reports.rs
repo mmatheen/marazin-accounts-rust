@@ -1,11 +1,15 @@
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
+use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
 
 use crate::http::handlers::budgets as budgets_api;
 use crate::http::handlers::financial_reports::{self, Statement, StatementOptions};
 use crate::http::handlers::payroll_web::units;
+use crate::http::handlers::{payables_aging, receivables_aging};
 use crate::models::{Account, Budget, User};
+use crate::reports::aging;
+use crate::support::reports::Report;
 
 #[derive(Serialize)]
 pub struct AccountOption {
@@ -28,8 +32,8 @@ async fn accounts() -> laravel::Result<Vec<AccountOption>> {
         .collect())
 }
 
-/// The tabs of the Financial reports screen (docs/UI-REFERENCE.md). The statements come from the ledger; budget vs
-/// actual from budgets and monthly figures; the aging tabs wait on the receivables and payables aging endpoints.
+/// The tabs of the Financial reports screen (docs/UI-REFERENCE.md). The statements come from the ledger, the aging
+/// tabs from open invoices and bills, and budget vs actual from budgets and monthly figures.
 #[derive(Clone, Copy, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Tab {
@@ -67,18 +71,18 @@ pub async fn index() -> Redirect {
     Redirect::to("/accounting/reports/profit-and-loss")
 }
 
-/// One tab of the Financial reports screen. Statements show on screen with links to the same report as PDF and
-/// Excel; a general ledger needs an account, which the screen asks for.
+/// One tab of the Financial reports screen. Statements and aging show on screen with links to the same report as
+/// PDF and Excel; a general ledger needs an account, which the screen asks for.
 pub async fn show(
     Authenticated(user): Authenticated<User>,
     Params(tab): Params<Tab>,
     Query(options): Query<StatementOptions>,
     Query(choice): Query<BudgetChoice>,
 ) -> laravel::Result<Page> {
-    let report = match tab.statement() {
-        Some(Statement::GeneralLedger) if options.account_id.is_none() => None,
-        Some(statement) => Some(financial_reports::build(&user, statement, &options).await?.0),
-        None => None,
+    let report = match tab {
+        Tab::GeneralLedger if options.account_id.is_none() => None,
+        Tab::BudgetVsActual => None,
+        _ => Some(build(&user, tab, &options).await?.0),
     };
 
     let (budgets, budget) = match tab {
@@ -109,4 +113,47 @@ pub async fn show(
             accounts => accounts().await?,
         },
     ))
+}
+
+/// The tab as a PDF, Excel file or JSON (`format`).
+pub async fn export(
+    Authenticated(user): Authenticated<User>,
+    Params(tab): Params<Tab>,
+    Query(options): Query<StatementOptions>,
+) -> laravel::Result<Response> {
+    let (report, name) = build(&user, tab, &options).await?;
+    report.respond(&name, options.format)
+}
+
+async fn build(user: &User, tab: Tab, options: &StatementOptions) -> laravel::Result<(Report, String)> {
+    if let Some(statement) = tab.statement() {
+        return financial_reports::build(user, statement, options).await;
+    }
+
+    let report = match tab {
+        Tab::ReceivablesAging => {
+            let filters = receivables_aging::AgingFilters {
+                business_unit_id: options.business_unit_id,
+                as_of: options.to,
+            };
+            let Json(aging) = receivables_aging::show(Authenticated(user.clone()), Query(filters)).await?;
+            aging::build("Receivables aging", "Client", &aging, options.business_unit_id).await?
+        }
+        Tab::PayablesAging => {
+            let filters = payables_aging::AgingFilters {
+                business_unit_id: options.business_unit_id,
+                as_of: options.to,
+            };
+            let Json(aging) = payables_aging::show(Authenticated(user.clone()), Query(filters)).await?;
+            aging::build("Payables aging", "Vendor", &aging, options.business_unit_id).await?
+        }
+        _ => return Err(laravel::abort(404)),
+    };
+
+    let as_of: Date = options.to.unwrap_or(laravel::now().in_tz("Asia/Colombo")?.date());
+    let scope = options
+        .business_unit_id
+        .map_or("all-units".to_string(), |unit| format!("unit-{unit}"));
+    let name = format!("{}-{scope}-{as_of}", report.title.to_lowercase().replace(' ', "-"));
+    Ok((report, name))
 }
