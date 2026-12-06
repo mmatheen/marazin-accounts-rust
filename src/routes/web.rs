@@ -20,6 +20,7 @@ pub fn routes(route: &mut Router) {
         route.post("/logout", sessions::destroy);
 
         route.prefix("/payroll").group(payroll_routes);
+        super::management::routes(route);
     });
 
     route.fallback(async || laravel::abort(404));

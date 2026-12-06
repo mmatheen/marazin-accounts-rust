@@ -1,13 +1,13 @@
 use laravel::prelude::*;
 use laravel::time::civil::Date;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::http::handlers::trial_balances::ReportFilters;
 use crate::models::{Account, Basis, User};
 use crate::reports::financial;
-use crate::support::reports::Format;
+use crate::support::reports::{Format, Report};
 
-#[derive(Clone, Copy, Debug, Deserialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Statement {
     ProfitAndLoss,
@@ -38,6 +38,12 @@ pub async fn show(
     Params(statement): Params<Statement>,
     Query(options): Query<StatementOptions>,
 ) -> laravel::Result<Response> {
+    let (report, name) = build(&user, statement, &options).await?;
+    report.respond(&name, options.format)
+}
+
+/// The report and a file name for it, once the user is allowed to see that scope.
+pub async fn build(user: &User, statement: Statement, options: &StatementOptions) -> laravel::Result<(Report, String)> {
     let filter = ReportFilters {
         business_unit_id: options.business_unit_id,
         from: options.from,
@@ -46,7 +52,7 @@ pub async fn show(
         location_id: options.location_id,
         cost_centre_id: options.cost_centre_id,
     }
-    .authorized_for(&user)
+    .authorized_for(user)
     .await?;
 
     let report = match statement {
@@ -72,5 +78,5 @@ pub async fn show(
         filter.to
     );
 
-    report.respond(&name, options.format)
+    Ok((report, name))
 }
