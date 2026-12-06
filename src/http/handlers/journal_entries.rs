@@ -16,11 +16,11 @@ use crate::models::{
 #[laravel::query]
 #[derive(Default)]
 pub struct JournalFilters {
-    business_unit_id: Option<u64>,
-    from: Option<Date>,
-    to: Option<Date>,
-    status: Option<EntryStatus>,
-    source_type: Option<String>,
+    pub business_unit_id: Option<u64>,
+    pub from: Option<Date>,
+    pub to: Option<Date>,
+    pub status: Option<EntryStatus>,
+    pub source_type: Option<String>,
 }
 
 #[laravel::input]

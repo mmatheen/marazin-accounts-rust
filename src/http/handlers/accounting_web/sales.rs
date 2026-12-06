@@ -1,7 +1,7 @@
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
-use super::{abilities, accounts, colombo_today, locations, money_options, units};
+use super::{abilities, accounts, colombo_today, locations, money_options, scoped, units};
 use crate::http::handlers::client_payments::{self as payments_api, NewPayment, PaymentFilters};
 use crate::http::handlers::client_refunds::{self as refunds_api, NewRefund};
 use crate::http::handlers::client_statements::{self as statements_api, StatementPeriod};
@@ -27,8 +27,10 @@ async fn clients(user: &User) -> laravel::Result<Vec<Client>> {
 
 pub async fn invoices(
     Authenticated(user): Authenticated<User>,
-    Query(filters): Query<InvoiceFilters>,
+    Query(mut filters): Query<InvoiceFilters>,
+    session: Session,
 ) -> laravel::Result<Page> {
+    filters.business_unit_id = scoped(&session, filters.business_unit_id);
     let Json(invoices) = invoices_api::index(Authenticated(user.clone()), Query(filters)).await?;
     Ok(inertia::render(
         "Sales/Invoices/Index",
@@ -141,16 +143,19 @@ pub async fn store_refund(
 
 pub async fn payments(
     Authenticated(user): Authenticated<User>,
-    Query(filters): Query<PaymentFilters>,
+    Query(mut filters): Query<PaymentFilters>,
+    session: Session,
 ) -> laravel::Result<Page> {
+    filters.business_unit_id = scoped(&session, filters.business_unit_id);
+    let unit = filters.business_unit_id;
     let Json(payments) = payments_api::index(Authenticated(user.clone()), Query(filters)).await?;
-    let Json(open) = invoices_api::index(Authenticated(user.clone()), Query(InvoiceFilters::default())).await?;
-    let open_invoices: Vec<Invoice> = open
-        .items()
-        .iter()
-        .filter(|invoice| invoice.is_open())
-        .cloned()
-        .collect();
+    let open = InvoiceFilters {
+        business_unit_id: unit,
+        open: Some(true),
+        ..InvoiceFilters::default()
+    };
+    let Json(open) = invoices_api::index(Authenticated(user.clone()), Query(open)).await?;
+    let open_invoices: Vec<Invoice> = open.items().to_vec();
     Ok(inertia::render(
         "Sales/Payments/Index",
         props! {
@@ -214,8 +219,10 @@ pub async fn update_client(
 
 pub async fn quotations(
     Authenticated(user): Authenticated<User>,
-    Query(filters): Query<QuotationFilters>,
+    Query(mut filters): Query<QuotationFilters>,
+    session: Session,
 ) -> laravel::Result<Page> {
+    filters.business_unit_id = scoped(&session, filters.business_unit_id);
     let Json(quotations) = quotations_api::index(Authenticated(user.clone()), Query(filters)).await?;
     Ok(inertia::render(
         "Sales/Quotations/Index",

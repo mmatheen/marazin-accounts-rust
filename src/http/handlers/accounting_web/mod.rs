@@ -10,6 +10,7 @@ pub mod sales;
 use serde::Serialize;
 
 use crate::access;
+use crate::http::handlers::selected_unit;
 use crate::models::{Account, AccountType, Action, BusinessUnit, CostCentre, Location, Module, User};
 
 #[derive(Serialize)]
@@ -147,4 +148,9 @@ pub async fn money_options() -> laravel::Result<Vec<MoneyOption>> {
             business_unit_id: money.business_unit_id,
         })
         .collect())
+}
+
+/// A list filter's unit, falling back to the unit picked in the sidebar switcher.
+pub fn scoped(session: &laravel::prelude::Session, unit: Option<u64>) -> Option<u64> {
+    unit.or_else(|| selected_unit::current(session))
 }

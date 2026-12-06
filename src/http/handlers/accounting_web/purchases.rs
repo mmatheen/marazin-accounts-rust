@@ -1,7 +1,7 @@
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
-use super::{abilities, accounts, colombo_today, cost_centres, locations, money_options, units};
+use super::{abilities, accounts, colombo_today, cost_centres, locations, money_options, scoped, units};
 use crate::http::handlers::bill_attachments::{self, NewAttachment};
 use crate::http::handlers::bill_submissions;
 use crate::http::handlers::bills::{self as bills_api, BillFilters, NewBill};
@@ -41,7 +41,9 @@ pub async fn update_vendor(
 pub async fn bills(
     Authenticated(user): Authenticated<User>,
     Query(mut filters): Query<BillFilters>,
+    session: Session,
 ) -> laravel::Result<Page> {
+    filters.business_unit_id = scoped(&session, filters.business_unit_id);
     filters.kind = Some(BillKind::Bill);
     let tab = if filters.open == Some(true) { "to_pay" } else { "all" };
     let Json(bills) = bills_api::index(Authenticated(user.clone()), Query(filters)).await?;
@@ -67,7 +69,9 @@ pub async fn bills(
 pub async fn expenses(
     Authenticated(user): Authenticated<User>,
     Query(mut filters): Query<BillFilters>,
+    session: Session,
 ) -> laravel::Result<Page> {
+    filters.business_unit_id = scoped(&session, filters.business_unit_id);
     filters.kind = Some(BillKind::Expense);
     let Json(expenses) = bills_api::index(Authenticated(user.clone()), Query(filters)).await?;
     Ok(inertia::render(
@@ -161,11 +165,19 @@ pub async fn store_credit(
 
 pub async fn payments(
     Authenticated(user): Authenticated<User>,
-    Query(filters): Query<PaymentFilters>,
+    Query(mut filters): Query<PaymentFilters>,
+    session: Session,
 ) -> laravel::Result<Page> {
+    filters.business_unit_id = scoped(&session, filters.business_unit_id);
+    let open = BillFilters {
+        business_unit_id: filters.business_unit_id,
+        kind: Some(BillKind::Bill),
+        open: Some(true),
+        ..BillFilters::default()
+    };
     let Json(payments) = payments_api::index(Authenticated(user.clone()), Query(filters)).await?;
-    let Json(bills) = bills_api::index(Authenticated(user.clone()), Query(BillFilters::default())).await?;
-    let open_bills: Vec<Bill> = bills.items().iter().filter(|bill| bill.is_open()).cloned().collect();
+    let Json(bills) = bills_api::index(Authenticated(user.clone()), Query(open)).await?;
+    let open_bills: Vec<Bill> = bills.items().to_vec();
     Ok(inertia::render(
         "Purchases/Payments/Index",
         props! {

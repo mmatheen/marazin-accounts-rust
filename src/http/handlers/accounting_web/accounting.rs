@@ -1,7 +1,7 @@
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
-use super::{abilities, accounts, colombo_today, cost_centres, locations, units};
+use super::{abilities, accounts, colombo_today, cost_centres, locations, scoped, units};
 use crate::access::{self, UnitAccess};
 use crate::http::handlers::account_ledgers;
 use crate::http::handlers::accounts::{self as accounts_api, EditAccount, NewAccount};
@@ -19,8 +19,10 @@ use crate::models::{
 
 pub async fn journals(
     Authenticated(user): Authenticated<User>,
-    Query(filters): Query<JournalFilters>,
+    Query(mut filters): Query<JournalFilters>,
+    session: Session,
 ) -> laravel::Result<Page> {
+    filters.business_unit_id = scoped(&session, filters.business_unit_id);
     let Json(journals) = journals_api::index(Authenticated(user.clone()), Query(filters)).await?;
     Ok(inertia::render(
         "Accounting/Journals/Index",

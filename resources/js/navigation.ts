@@ -1,5 +1,17 @@
 import {
+    BookOpen,
     CalendarDays,
+    ClipboardList,
+    Contact,
+    FileText,
+    FolderKanban,
+    Landmark,
+    ListTree,
+    Receipt,
+    Repeat,
+    Settings2,
+    ShoppingBag,
+    Truck,
     FileSpreadsheet,
     Fingerprint,
     HandCoins,
@@ -34,9 +46,32 @@ export const navigation: NavGroup[] = [
         items: [{ href: '/dashboard', label: 'Dashboard', icon: LayoutGrid }],
     },
     { title: 'Academy', items: [] },
-    { title: 'Sales', items: [] },
-    { title: 'Purchases and banking', items: [] },
-    { title: 'Accounting', items: [] },
+    {
+        title: 'Sales',
+        items: [
+            { href: '/sales/invoices', label: 'Invoices', icon: FileText, module: 'billing' },
+            { href: '/sales/clients', label: 'Clients', icon: Contact, module: 'billing' },
+            { href: '/sales/quotes', label: 'Quotes', icon: ClipboardList, module: 'billing' },
+            { href: '/sales/recurring-invoices', label: 'Recurring invoices', icon: Repeat, module: 'billing' },
+            { href: '/sales/projects', label: 'Projects', icon: FolderKanban, module: 'billing' },
+        ],
+    },
+    {
+        title: 'Purchases and banking',
+        items: [
+            { href: '/purchases/bills', label: 'Bills', icon: Receipt, module: 'purchases' },
+            { href: '/purchases/expenses', label: 'Expenses', icon: ShoppingBag, module: 'purchases' },
+            { href: '/purchases/vendors', label: 'Vendors', icon: Truck, module: 'purchases' },
+            { href: '/banking', label: 'Banking', icon: Landmark, module: 'banking' },
+        ],
+    },
+    {
+        title: 'Accounting',
+        items: [
+            { href: '/accounting/journals', label: 'Journals', icon: BookOpen, module: 'ledger' },
+            { href: '/accounting/accounts', label: 'Chart of accounts', icon: ListTree, module: 'ledger' },
+        ],
+    },
     {
         title: 'Payroll',
         items: [
@@ -48,5 +83,8 @@ export const navigation: NavGroup[] = [
             { href: '/payroll/reports', label: 'Statutory and reports', icon: FileSpreadsheet, module: 'payroll' },
         ],
     },
-    { title: 'Administration', items: [] },
+    {
+        title: 'Administration',
+        items: [{ href: '/settings/accounting', label: 'Accounting settings', icon: Settings2, module: 'ledger' }],
+    },
 ];
