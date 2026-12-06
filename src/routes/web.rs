@@ -21,6 +21,7 @@ pub fn routes(route: &mut Router) {
         route.put("/selected-unit", selected_unit::update);
 
         route.prefix("/payroll").group(payroll_routes);
+        super::management::routes(route);
     });
 
     route.fallback(async || laravel::abort(404));
