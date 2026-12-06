@@ -12,10 +12,14 @@ import {
     Settings2,
     ShoppingBag,
     Truck,
+    CalendarRange,
+    ChartColumn,
     FileSpreadsheet,
     Fingerprint,
     HandCoins,
+    Handshake,
     LayoutGrid,
+    Target,
     Users,
     Wallet,
     type LucideIcon,
@@ -68,8 +72,12 @@ export const navigation: NavGroup[] = [
     {
         title: 'Accounting',
         items: [
+            { href: '/accounting/reports', label: 'Financial reports', icon: ChartColumn, module: 'ledger' },
             { href: '/accounting/journals', label: 'Journals', icon: BookOpen, module: 'ledger' },
             { href: '/accounting/accounts', label: 'Chart of accounts', icon: ListTree, module: 'ledger' },
+            { href: '/accounting/budgets', label: 'Budgets', icon: Target, module: 'reports' },
+            { href: '/investors', label: 'Investors', icon: Handshake, module: 'investors' },
+            { href: '/accounting/monthly-figures', label: 'Monthly figures', icon: CalendarRange, module: 'reports' },
         ],
     },
     {
