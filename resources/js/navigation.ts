@@ -1,15 +1,19 @@
 import {
     BookOpen,
     CalendarDays,
+    CalendarRange,
+    ChartColumn,
+    FileSpreadsheet,
+    Fingerprint,
     GraduationCap,
     HandCoins,
+    Handshake,
     Megaphone,
     Presentation,
     ReceiptText,
     Undo2,
-    FileSpreadsheet,
-    Fingerprint,
     LayoutGrid,
+    Target,
     Users,
     Wallet,
     type LucideIcon,
@@ -53,7 +57,15 @@ export const navigation: NavGroup[] = [
     },
     { title: 'Sales', items: [] },
     { title: 'Purchases and banking', items: [] },
-    { title: 'Accounting', items: [] },
+    {
+        title: 'Accounting',
+        items: [
+            { href: '/accounting/reports', label: 'Financial reports', icon: ChartColumn, module: 'ledger' },
+            { href: '/accounting/budgets', label: 'Budgets', icon: Target, module: 'reports' },
+            { href: '/investors', label: 'Investors', icon: Handshake, module: 'investors' },
+            { href: '/accounting/monthly-figures', label: 'Monthly figures', icon: CalendarRange, module: 'reports' },
+        ],
+    },
     {
         title: 'Payroll',
         items: [
