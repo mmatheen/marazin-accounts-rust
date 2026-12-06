@@ -7,8 +7,9 @@ use crate::models::academy::{SalesAgent, SalesTarget};
 use crate::models::{Action, User};
 
 #[laravel::query]
+#[derive(Default)]
 pub struct TargetFilters {
-    sales_agent_id: Option<u64>,
+    pub sales_agent_id: Option<u64>,
 }
 
 #[laravel::input]

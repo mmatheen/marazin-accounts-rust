@@ -11,8 +11,9 @@ use crate::models::academy::{Enrolment, Student};
 use crate::models::{Action, User};
 
 #[laravel::query]
+#[derive(Default)]
 pub struct StudentFilters {
-    search: Option<String>,
+    pub search: Option<String>,
 }
 
 #[laravel::input]

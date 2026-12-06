@@ -12,10 +12,11 @@ use crate::models::academy::{
 use crate::models::{Action, User};
 
 #[laravel::query]
+#[derive(Default)]
 pub struct EnrolmentFilters {
-    batch_id: Option<u64>,
-    student_id: Option<u64>,
-    status: Option<EnrolmentStatus>,
+    pub batch_id: Option<u64>,
+    pub student_id: Option<u64>,
+    pub status: Option<EnrolmentStatus>,
 }
 
 #[laravel::input]
@@ -37,13 +38,13 @@ pub struct EnrolStudent {
 /// An enrolment's invoice with its printed instalment schedule, and everything paid or adjusted.
 #[derive(Serialize)]
 pub struct EnrolmentAccount {
-    enrolment: Enrolment,
-    invoice: Invoice,
-    installments: Vec<Installment>,
-    payments: Vec<Payment>,
-    discounts: Vec<Discount>,
-    refunds: Vec<Refund>,
-    balance_cents: i64,
+    pub enrolment: Enrolment,
+    pub invoice: Invoice,
+    pub installments: Vec<Installment>,
+    pub payments: Vec<Payment>,
+    pub discounts: Vec<Discount>,
+    pub refunds: Vec<Refund>,
+    pub balance_cents: i64,
 }
 
 impl EnrolmentAccount {

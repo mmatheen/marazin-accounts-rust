@@ -7,8 +7,9 @@ use crate::models::academy::{MentorAssignment, MentorPayout};
 use crate::models::{Action, User};
 
 #[laravel::query]
+#[derive(Default)]
 pub struct PayoutFilters {
-    mentor_assignment_id: Option<u64>,
+    pub mentor_assignment_id: Option<u64>,
 }
 
 #[laravel::input]
