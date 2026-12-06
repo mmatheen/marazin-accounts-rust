@@ -12,7 +12,10 @@ interface Props {
 
 export default function EmployeesIndex({ employees, units }: Props) {
     return (
-        <PayrollLayout title="Employees">
+        <PayrollLayout
+            title="Employees"
+            description="One person can be employed by both units, with a separate salary in each."
+        >
             <Card title={`${employees.length} people`}>
                 <Table head={['No.', 'Name', 'Type', 'Joined', 'EPF no.', 'Payslip by', 'Status']}>
                     {employees.map((employee) => (
@@ -21,7 +24,7 @@ export default function EmployeesIndex({ employees, units }: Props) {
                             <Cell>
                                 <Link
                                     href={`/payroll/employees/${employee.id}`}
-                                    className="font-medium text-zinc-900 underline"
+                                    className="font-medium text-[var(--unit)] hover:underline"
                                 >
                                     {employee.full_name}
                                 </Link>
@@ -99,7 +102,7 @@ export default function EmployeesIndex({ employees, units }: Props) {
                                 <button type="submit" disabled={processing} className={buttonClass}>
                                     Add person
                                 </button>
-                                <span className="ml-3 text-xs text-zinc-500">
+                                <span className="ml-3 text-xs text-muted">
                                     Next, open their record to add an employment in{' '}
                                     {units.map((u) => u.code).join(' or ')} and a salary.
                                 </span>
