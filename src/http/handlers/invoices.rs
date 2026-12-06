@@ -32,12 +32,15 @@ impl LineFields {
 }
 
 #[laravel::query]
+#[derive(Default)]
 pub struct InvoiceFilters {
-    business_unit_id: Option<u64>,
-    client_id: Option<u64>,
-    status: Option<InvoiceStatus>,
-    from: Option<Date>,
-    to: Option<Date>,
+    pub business_unit_id: Option<u64>,
+    pub client_id: Option<u64>,
+    pub status: Option<InvoiceStatus>,
+    /// Only invoices still owed: issued or partly paid.
+    pub open: Option<bool>,
+    pub from: Option<Date>,
+    pub to: Option<Date>,
 }
 
 #[laravel::input]
@@ -93,6 +96,9 @@ pub async fn index(
     }
     if let Some(status) = filters.status {
         query = query.filter(Invoice::status.eq(status));
+    }
+    if filters.open == Some(true) {
+        query = query.filter(Invoice::status.is_in([InvoiceStatus::Issued, InvoiceStatus::PartiallyPaid]));
     }
     if let Some(from) = filters.from {
         query = query.filter(Invoice::issued_on.ge(from));

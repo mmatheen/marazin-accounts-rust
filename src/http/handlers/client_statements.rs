@@ -6,6 +6,7 @@ use crate::actions::billing::{self, Statement};
 use crate::models::{Action, Client, Module, User};
 
 #[laravel::query]
+#[derive(Default)]
 pub struct StatementPeriod {
     from: Option<Date>,
     to: Option<Date>,

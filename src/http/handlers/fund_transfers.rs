@@ -5,7 +5,7 @@ use serde::Serialize;
 
 use crate::access::{self, UnitAccess};
 use crate::actions::banking::{self, NewTransfer};
-use crate::models::{Action, FundTransfer, Location, Module, MoneyAccount, User};
+use crate::models::{Action, FundTransfer, Location, Module, MoneyAccount, TransferStatus, User};
 
 #[laravel::input]
 #[validate(authenticated)]
@@ -38,6 +38,10 @@ impl TransferResponse {
             transfer,
             approval_request_id,
         }
+    }
+
+    pub fn status(&self) -> TransferStatus {
+        self.transfer.status
     }
 }
 

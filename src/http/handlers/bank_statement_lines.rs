@@ -6,6 +6,7 @@ use crate::access;
 use crate::models::{Action, BankStatementLine, Module, MoneyAccount, StatementLineStatus, User};
 
 #[laravel::query]
+#[derive(Default)]
 pub struct LineFilters {
     status: Option<StatementLineStatus>,
     from: Option<Date>,

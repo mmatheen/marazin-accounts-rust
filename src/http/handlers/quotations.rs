@@ -8,9 +8,10 @@ use crate::actions::billing::{self, QuotationDraft};
 use crate::models::{Action, BusinessUnit, Client, Module, Quotation, User};
 
 #[laravel::query]
+#[derive(Default)]
 pub struct QuotationFilters {
-    business_unit_id: Option<u64>,
-    client_id: Option<u64>,
+    pub business_unit_id: Option<u64>,
+    pub client_id: Option<u64>,
 }
 
 #[laravel::input]
