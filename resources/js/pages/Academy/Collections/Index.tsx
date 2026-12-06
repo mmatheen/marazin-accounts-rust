@@ -24,8 +24,9 @@ import {
     formatCents,
     formatDate,
     humanize,
+    plural,
     useTab,
-} from '@/components/academy/kit';
+} from '@/components/academy/ui';
 import { convert, today } from '@/components/academy/forms';
 import AcademyLayout from '@/layouts/AcademyLayout';
 import type { CashHandover, Choice, Paginated, Payment } from '@/types/academy';
@@ -81,7 +82,7 @@ export default function CollectionsIndex(props: Props) {
 
             {tab === 'receipts' && (
                 <Panel flush>
-                    <FilterBar count={`${payments.total} receipts`}>
+                    <FilterBar count={plural(payments.total, 'receipt')}>
                         <Form action="/academy/collections" method="get" className="flex flex-wrap items-end gap-3">
                             <Field label="From">
                                 <Input name="from" type="date" />
@@ -313,8 +314,8 @@ function CashHandovers({ handovers, cash_with_me, colleagues, bank_accounts, me 
                                     ))}
                                 </div>
                                 <p className={`mt-2 text-sm ${counted === receiptsTotal ? 'text-ok' : 'text-muted'}`}>
-                                    Counted {formatCents(counted)} of {formatCents(receiptsTotal)} in {selected.length}{' '}
-                                    receipts.
+                                    Counted {formatCents(counted)} of {formatCents(receiptsTotal)} in{' '}
+                                    {plural(selected.length, 'receipt')}.
                                 </p>
                                 {error('denominations') && <p className="text-xs text-bad">{error('denominations')}</p>}
                                 {error('payment_ids') && <p className="text-xs text-bad">{error('payment_ids')}</p>}

@@ -23,7 +23,7 @@ import {
     formatDate,
     humanize,
     useTab,
-} from '@/components/academy/kit';
+} from '@/components/academy/ui';
 import { convert, today } from '@/components/academy/forms';
 import AcademyLayout from '@/layouts/AcademyLayout';
 import type {

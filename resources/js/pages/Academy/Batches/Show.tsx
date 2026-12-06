@@ -15,7 +15,7 @@ import {
     formatDate,
     humanize,
     useTab,
-} from '@/components/academy/kit';
+} from '@/components/academy/ui';
 import AcademyLayout from '@/layouts/AcademyLayout';
 import type { Batch, Course, EnrolmentStatus, Payment } from '@/types/academy';
 

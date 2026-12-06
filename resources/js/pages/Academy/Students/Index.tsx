@@ -16,7 +16,8 @@ import {
     Row,
     Select,
     Table,
-} from '@/components/academy/kit';
+    plural,
+} from '@/components/academy/ui';
 import { convert } from '@/components/academy/forms';
 import AcademyLayout from '@/layouts/AcademyLayout';
 import type { Paginated, Student } from '@/types/academy';
@@ -42,7 +43,7 @@ export default function StudentsIndex({ students, search }: Props) {
             />
 
             <Panel flush>
-                <FilterBar count={`${students.total} ${students.total === 1 ? 'student' : 'students'}`}>
+                <FilterBar count={plural(students.total, 'student')}>
                     <Form action="/academy/students" method="get" className="flex w-full max-w-xs gap-2">
                         <Input name="search" defaultValue={search} placeholder="Name, student number or phone" />
                     </Form>

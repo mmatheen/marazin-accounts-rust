@@ -19,8 +19,9 @@ import {
     Table,
     Tabs,
     formatDate,
+    plural,
     useTab,
-} from '@/components/academy/kit';
+} from '@/components/academy/ui';
 import { convert } from '@/components/academy/forms';
 import AcademyLayout from '@/layouts/AcademyLayout';
 import type { Batch, Choice, Course, FeeKind } from '@/types/academy';
@@ -125,7 +126,7 @@ export default function CoursesIndex({ courses, batches, locations }: Props) {
                                         ))}
                                     </Cell>
                                     <Cell>
-                                        {c.default_plan.length} instalments
+                                        {plural(c.default_plan.length, 'instalment')}
                                         <div className="text-xs text-muted">
                                             First <Money cents={c.default_plan[0]?.amount_cents} />
                                         </div>
@@ -199,7 +200,7 @@ export default function CoursesIndex({ courses, batches, locations }: Props) {
                 </Form>
             </Modal>
 
-            <Modal open={adding === 'course'} onClose={() => setAdding(null)} title="Add course">
+            <Modal open={adding === 'course'} onClose={() => setAdding(null)} title="Add course" wide>
                 <CourseForm onDone={() => setAdding(null)} />
             </Modal>
         </AcademyLayout>
@@ -285,7 +286,7 @@ function CourseForm({ onDone }: { onDone: () => void }) {
             <fieldset className="space-y-2">
                 <legend className="mb-1 text-sm font-medium text-ink">Fees</legend>
                 {data.fees.map((fee, index) => (
-                    <div key={index} className="grid items-end gap-2 sm:grid-cols-[8rem_1fr_8rem_auto_auto]">
+                    <div key={index} className="grid items-end gap-2 sm:grid-cols-[10rem_1fr_8rem_auto_auto]">
                         <Select
                             value={fee.kind}
                             onChange={(e) => setFee(index, { kind: e.target.value as FeeKind })}

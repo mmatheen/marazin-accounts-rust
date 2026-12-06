@@ -17,7 +17,7 @@ import {
     Select,
     Table,
     humanize,
-} from '@/components/academy/kit';
+} from '@/components/academy/ui';
 import { convert } from '@/components/academy/forms';
 import AcademyLayout from '@/layouts/AcademyLayout';
 import type { BatchChoice, Choice, Mentor, MentorAssignment, PaymentModel } from '@/types/academy';

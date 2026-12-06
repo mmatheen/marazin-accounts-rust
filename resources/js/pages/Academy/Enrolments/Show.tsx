@@ -22,8 +22,9 @@ import {
     Textarea,
     formatDate,
     humanize,
+    plural,
     useTab,
-} from '@/components/academy/kit';
+} from '@/components/academy/ui';
 import { convert, today } from '@/components/academy/forms';
 import AcademyLayout from '@/layouts/AcademyLayout';
 import type {
@@ -103,10 +104,10 @@ export default function EnrolmentShow({ account, student, batch, batches, bank_a
                     <Figure
                         label="Course fee"
                         value={<Money cents={invoice.gross_cents} />}
-                        sub={`${installments.length} instalments`}
+                        sub={plural(installments.length, 'instalment')}
                     />
                     <Figure label="Discounts" value={<Money cents={invoice.discount_cents} />} />
-                    <Figure label="Paid" value={<Money cents={paid} />} sub={`${payments.length} receipts`} />
+                    <Figure label="Paid" value={<Money cents={paid} />} sub={plural(payments.length, 'receipt')} />
                     <Figure
                         label={enrolment.uncollectable_cents > 0 ? 'Uncollectable' : 'Balance'}
                         value={
