@@ -20,6 +20,7 @@ pub fn routes(route: &mut Router) {
         route.post("/logout", sessions::destroy);
 
         route.prefix("/payroll").group(payroll_routes);
+        route.prefix("/academy").group(super::academy_web::routes);
     });
 
     route.fallback(async || laravel::abort(404));

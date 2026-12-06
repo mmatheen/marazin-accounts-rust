@@ -8,8 +8,8 @@ use crate::models::{Action, User};
 
 #[laravel::query]
 pub struct Period {
-    from: Date,
-    to: Date,
+    pub from: Date,
+    pub to: Date,
 }
 
 #[derive(Debug, Serialize, db::FromRow)]

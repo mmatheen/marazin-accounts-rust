@@ -15,8 +15,9 @@ pub enum Grouping {
 }
 
 #[laravel::query]
+#[derive(Default)]
 pub struct OutstandingFilters {
-    group: Option<Grouping>,
+    pub group: Option<Grouping>,
 }
 
 #[derive(Debug, Serialize, db::FromRow)]

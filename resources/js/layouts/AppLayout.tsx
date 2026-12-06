@@ -9,11 +9,12 @@ export interface Section {
 // One entry per module: where its link goes and the URL prefix its pages share. Each module's own layout passes
 // its sections.
 export const modules: (Section & { prefix: string })[] = [
+    { href: '/academy/students', prefix: '/academy', label: 'Academy' },
     { href: '/payroll/runs', prefix: '/payroll', label: 'Payroll' },
 ];
 
 interface Props {
-    title: string;
+    title?: string;
     sections?: Section[];
     // Validation keys that aren't tied to a form field and should show as a page-level error.
     pageErrorKeys?: string[];
@@ -77,7 +78,7 @@ export default function AppLayout({ title, sections = [], pageErrorKeys = [], ch
                 )}
             </header>
             <main className="mx-auto max-w-7xl space-y-6 px-6 py-6">
-                <h1 className="text-xl font-semibold text-zinc-900">{title}</h1>
+                {title && <h1 className="text-xl font-semibold text-zinc-900">{title}</h1>}
                 {typeof toast === 'string' && (
                     <div
                         role="status"
