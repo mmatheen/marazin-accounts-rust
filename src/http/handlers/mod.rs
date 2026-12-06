@@ -40,6 +40,7 @@ pub mod opening_balances;
 pub mod owner_dashboard;
 pub mod payhere_notifications;
 pub mod payroll;
+pub mod payroll_web;
 pub mod period_actuals;
 pub mod period_closes;
 pub mod petty_cash_counts;
