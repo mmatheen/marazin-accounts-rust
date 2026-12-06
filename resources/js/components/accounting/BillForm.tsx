@@ -27,7 +27,13 @@ interface BillLineDraft {
     amount: string;
 }
 
-const blankLine = (): BillLineDraft => ({ description: '', account_id: '', cost_centre_id: '', business_unit_id: '', amount: '' });
+const blankLine = (): BillLineDraft => ({
+    description: '',
+    account_id: '',
+    cost_centre_id: '',
+    business_unit_id: '',
+    amount: '',
+});
 
 /** A new vendor bill (paid later) or expense (paid on the spot from a bank account, petty cash or card). */
 export default function BillForm({
@@ -91,7 +97,9 @@ export default function BillForm({
                     account_id: toId(line.account_id),
                     cost_centre_id: toId(line.cost_centre_id),
                     business_unit_id: toId(line.business_unit_id),
-                    ...(foreign ? { foreign_amount_cents: toCents(line.amount) } : { amount_cents: toCents(line.amount) }),
+                    ...(foreign
+                        ? { foreign_amount_cents: toCents(line.amount) }
+                        : { amount_cents: toCents(line.amount) }),
                 })),
         }));
         form.post('/purchases/bills');
@@ -120,16 +128,31 @@ export default function BillForm({
                 </p>
                 <FormErrors
                     errors={errors}
-                    fields={['business_unit_id', 'location_id', 'vendor_id', 'bill_date', 'due_on', 'currency', 'exchange_rate', 'paid_from_account_id']}
+                    fields={[
+                        'business_unit_id',
+                        'location_id',
+                        'vendor_id',
+                        'bill_date',
+                        'due_on',
+                        'currency',
+                        'exchange_rate',
+                        'paid_from_account_id',
+                    ]}
                 />
                 <FieldGrid columns={3}>
                     <Field label="Unit" error={errors.business_unit_id}>
-                        <Select value={form.data.business_unit_id} onChange={(e) => form.setData('business_unit_id', e.target.value)}>
+                        <Select
+                            value={form.data.business_unit_id}
+                            onChange={(e) => form.setData('business_unit_id', e.target.value)}
+                        >
                             <UnitOptions units={units} />
                         </Select>
                     </Field>
                     <Field label="Location" error={errors.location_id}>
-                        <Select value={form.data.location_id} onChange={(e) => form.setData('location_id', e.target.value)}>
+                        <Select
+                            value={form.data.location_id}
+                            onChange={(e) => form.setData('location_id', e.target.value)}
+                        >
                             <LocationOptions locations={locations} unit={form.data.business_unit_id} />
                         </Select>
                     </Field>
@@ -146,11 +169,23 @@ export default function BillForm({
                         </Select>
                     </Field>
                     <Field label={kind === 'bill' ? 'Bill date' : 'Date paid'} error={errors.bill_date}>
-                        <Input type="date" value={form.data.bill_date} onChange={(e) => form.setData('bill_date', e.target.value)} />
+                        <Input
+                            type="date"
+                            value={form.data.bill_date}
+                            onChange={(e) => form.setData('bill_date', e.target.value)}
+                        />
                     </Field>
                     {kind === 'bill' ? (
-                        <Field label="Due date" hint="Leave blank to use the vendor's credit days." error={errors.due_on}>
-                            <Input type="date" value={form.data.due_on} onChange={(e) => form.setData('due_on', e.target.value)} />
+                        <Field
+                            label="Due date"
+                            hint="Leave blank to use the vendor's credit days."
+                            error={errors.due_on}
+                        >
+                            <Input
+                                type="date"
+                                value={form.data.due_on}
+                                onChange={(e) => form.setData('due_on', e.target.value)}
+                            />
                         </Field>
                     ) : (
                         <Field label="Paid from" error={errors.paid_from_account_id}>
@@ -163,14 +198,25 @@ export default function BillForm({
                         </Field>
                     )}
                     <Field label="Vendor's reference" hint="Their invoice or receipt number.">
-                        <Input value={form.data.vendor_reference} onChange={(e) => form.setData('vendor_reference', e.target.value)} />
+                        <Input
+                            value={form.data.vendor_reference}
+                            onChange={(e) => form.setData('vendor_reference', e.target.value)}
+                        />
                     </Field>
                     <Field label="Currency" error={errors.currency}>
-                        <Input maxLength={3} value={form.data.currency} onChange={(e) => form.setData('currency', e.target.value.toUpperCase())} />
+                        <Input
+                            maxLength={3}
+                            value={form.data.currency}
+                            onChange={(e) => form.setData('currency', e.target.value.toUpperCase())}
+                        />
                     </Field>
                     {foreign && (
                         <Field label={`Rupees per ${form.data.currency}`} error={errors.exchange_rate}>
-                            <Input inputMode="decimal" value={form.data.exchange_rate} onChange={(e) => form.setData('exchange_rate', e.target.value)} />
+                            <Input
+                                inputMode="decimal"
+                                value={form.data.exchange_rate}
+                                onChange={(e) => form.setData('exchange_rate', e.target.value)}
+                            />
                         </Field>
                     )}
                 </FieldGrid>
@@ -183,7 +229,9 @@ export default function BillForm({
                                 <th className="w-56 pb-1 font-medium">Expense account</th>
                                 <th className="w-44 pb-1 font-medium">Cost centre</th>
                                 <th className="w-40 pb-1 font-medium">Charged to</th>
-                                <th className="w-32 pb-1 font-medium">Amount{foreign ? ` (${form.data.currency})` : ''}</th>
+                                <th className="w-32 pb-1 font-medium">
+                                    Amount{foreign ? ` (${form.data.currency})` : ''}
+                                </th>
                                 <th className="w-10" />
                             </tr>
                         </thead>
@@ -191,25 +239,54 @@ export default function BillForm({
                             {form.data.lines.map((line, index) => (
                                 <tr key={index}>
                                     <td className="py-1 pr-2">
-                                        <Input value={line.description} onChange={(e) => setLines(replaceAt(form.data.lines, index, { description: e.target.value }))} />
+                                        <Input
+                                            value={line.description}
+                                            onChange={(e) =>
+                                                setLines(
+                                                    replaceAt(form.data.lines, index, { description: e.target.value }),
+                                                )
+                                            }
+                                        />
                                     </td>
                                     <td className="py-1 pr-2">
-                                        <Select value={line.account_id} onChange={(e) => setLines(replaceAt(form.data.lines, index, { account_id: e.target.value }))}>
+                                        <Select
+                                            value={line.account_id}
+                                            onChange={(e) =>
+                                                setLines(
+                                                    replaceAt(form.data.lines, index, { account_id: e.target.value }),
+                                                )
+                                            }
+                                        >
                                             <AccountOptions accounts={accounts} types={['expense', 'asset']} />
                                         </Select>
                                     </td>
                                     <td className="py-1 pr-2">
                                         <Select
                                             value={line.cost_centre_id}
-                                            onChange={(e) => setLines(replaceAt(form.data.lines, index, { cost_centre_id: e.target.value }))}
+                                            onChange={(e) =>
+                                                setLines(
+                                                    replaceAt(form.data.lines, index, {
+                                                        cost_centre_id: e.target.value,
+                                                    }),
+                                                )
+                                            }
                                         >
-                                            <CostCentreOptions centres={cost_centres} unit={line.business_unit_id || form.data.business_unit_id} />
+                                            <CostCentreOptions
+                                                centres={cost_centres}
+                                                unit={line.business_unit_id || form.data.business_unit_id}
+                                            />
                                         </Select>
                                     </td>
                                     <td className="py-1 pr-2">
                                         <Select
                                             value={line.business_unit_id}
-                                            onChange={(e) => setLines(replaceAt(form.data.lines, index, { business_unit_id: e.target.value }))}
+                                            onChange={(e) =>
+                                                setLines(
+                                                    replaceAt(form.data.lines, index, {
+                                                        business_unit_id: e.target.value,
+                                                    }),
+                                                )
+                                            }
                                         >
                                             <option value="">This unit</option>
                                             {units.map((unit) => (
@@ -224,7 +301,9 @@ export default function BillForm({
                                             inputMode="decimal"
                                             value={line.amount}
                                             placeholder="0.00"
-                                            onChange={(e) => setLines(replaceAt(form.data.lines, index, { amount: e.target.value }))}
+                                            onChange={(e) =>
+                                                setLines(replaceAt(form.data.lines, index, { amount: e.target.value }))
+                                            }
                                         />
                                     </td>
                                     <td className="py-1">

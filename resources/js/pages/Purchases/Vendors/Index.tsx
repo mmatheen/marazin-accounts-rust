@@ -28,11 +28,18 @@ export default function VendorsIndex({ vendors, can }: { vendors: Vendor[]; can:
             />
             <Panel flush>
                 <FilterBar count={`${shown.length} vendors`}>
-                    <Input className="max-w-xs" placeholder="Search vendors" value={search} onChange={(e) => setSearch(e.target.value)} />
+                    <Input
+                        className="max-w-xs"
+                        placeholder="Search vendors"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
                 </FilterBar>
                 {shown.length === 0 ? (
                     <Empty title={vendors.length === 0 ? 'No vendors yet' : 'No vendors match'}>
-                        {vendors.length === 0 ? 'Add a vendor before recording their first bill.' : 'Try another search.'}
+                        {vendors.length === 0
+                            ? 'Add a vendor before recording their first bill.'
+                            : 'Try another search.'}
                     </Empty>
                 ) : (
                     <Table head={['Vendor', 'Phone', 'Credit days', 'Currency', '']}>
@@ -40,7 +47,11 @@ export default function VendorsIndex({ vendors, can }: { vendors: Vendor[]; can:
                             <tr key={vendor.id}>
                                 <td>
                                     {can.create ? (
-                                        <button type="button" className="font-medium text-[var(--unit)] hover:underline" onClick={() => setEditing(vendor)}>
+                                        <button
+                                            type="button"
+                                            className="font-medium text-[var(--unit)] hover:underline"
+                                            onClick={() => setEditing(vendor)}
+                                        >
                                             {vendor.name}
                                         </button>
                                     ) : (
@@ -57,7 +68,13 @@ export default function VendorsIndex({ vendors, can }: { vendors: Vendor[]; can:
                     </Table>
                 )}
             </Panel>
-            <PartyForm open={adding} onClose={() => setAdding(false)} kind="vendor" action="/purchases/vendors" method="post" />
+            <PartyForm
+                open={adding}
+                onClose={() => setAdding(false)}
+                kind="vendor"
+                action="/purchases/vendors"
+                method="post"
+            />
             {editing && (
                 <PartyForm
                     key={editing.id}

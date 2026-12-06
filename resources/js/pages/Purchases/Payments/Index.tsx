@@ -18,7 +18,20 @@ import {
     useDefaultUnit,
 } from '@/components/accounting/kit';
 import { billTabs } from '@/components/accounting/salesTabs';
-import { Button, Empty, Field, FilterBar, Input, Modal, PageHeader, Panel, Select, Table, Tabs, humanize } from '@/components/ui';
+import {
+    Button,
+    Empty,
+    Field,
+    FilterBar,
+    Input,
+    Modal,
+    PageHeader,
+    Panel,
+    Select,
+    Table,
+    Tabs,
+    humanize,
+} from '@/components/ui';
 import AppLayout from '@/layouts/AppLayout';
 import type { Abilities, Bill, MoneyOption, Paginated, Place, Unit, Vendor, VendorPayment } from '@/types/accounting';
 
@@ -33,7 +46,16 @@ interface Props {
     can: Abilities;
 }
 
-export default function VendorPaymentsIndex({ payments, open_bills, vendors, units, locations, money, today, can }: Props) {
+export default function VendorPaymentsIndex({
+    payments,
+    open_bills,
+    vendors,
+    units,
+    locations,
+    money,
+    today,
+    can,
+}: Props) {
     const [adding, setAdding] = useState(false);
     return (
         <AppLayout>
@@ -69,7 +91,11 @@ export default function VendorPaymentsIndex({ payments, open_bills, vendors, uni
                         ))}
                     </Table>
                 )}
-                <Pager page={payments.current_page} last={payments.last_page} href={(page) => `/purchases/payments?page=${page}`} />
+                <Pager
+                    page={payments.current_page}
+                    last={payments.last_page}
+                    href={(page) => `/purchases/payments?page=${page}`}
+                />
             </Panel>
             <PayBills
                 open={adding}
@@ -117,7 +143,11 @@ function PayBills({
     });
     const errors = form.errors as Record<string, string | undefined>;
     const documents = bills
-        .filter((bill) => String(bill.vendor_id) === form.data.vendor_id && String(bill.business_unit_id) === form.data.business_unit_id)
+        .filter(
+            (bill) =>
+                String(bill.vendor_id) === form.data.vendor_id &&
+                String(bill.business_unit_id) === form.data.business_unit_id,
+        )
         .map((bill) => ({
             id: bill.id,
             number: bill.number,
@@ -162,17 +192,33 @@ function PayBills({
             }
         >
             <div className="space-y-4">
-                <FormErrors errors={errors} fields={['business_unit_id', 'location_id', 'vendor_id', 'account_id', 'paid_on', 'amount_cents', 'method']} />
+                <FormErrors
+                    errors={errors}
+                    fields={[
+                        'business_unit_id',
+                        'location_id',
+                        'vendor_id',
+                        'account_id',
+                        'paid_on',
+                        'amount_cents',
+                        'method',
+                    ]}
+                />
                 <FieldGrid columns={3}>
                     <Field label="Unit" error={errors.business_unit_id}>
-                        <Select value={form.data.business_unit_id} onChange={(e) => form.setData('business_unit_id', e.target.value)}>
+                        <Select
+                            value={form.data.business_unit_id}
+                            onChange={(e) => form.setData('business_unit_id', e.target.value)}
+                        >
                             <UnitOptions units={units} />
                         </Select>
                     </Field>
                     <Field label="Vendor" error={errors.vendor_id}>
                         <Select
                             value={form.data.vendor_id}
-                            onChange={(e) => form.setData((data) => ({ ...data, vendor_id: e.target.value, allocations: {} }))}
+                            onChange={(e) =>
+                                form.setData((data) => ({ ...data, vendor_id: e.target.value, allocations: {} }))
+                            }
                         >
                             <option value="">Choose a vendor</option>
                             {vendors.map((vendor) => (
@@ -183,15 +229,27 @@ function PayBills({
                         </Select>
                     </Field>
                     <Field label="Location" error={errors.location_id}>
-                        <Select value={form.data.location_id} onChange={(e) => form.setData('location_id', e.target.value)}>
+                        <Select
+                            value={form.data.location_id}
+                            onChange={(e) => form.setData('location_id', e.target.value)}
+                        >
                             <LocationOptions locations={locations} unit={form.data.business_unit_id} />
                         </Select>
                     </Field>
                     <Field label="Paid from" error={errors.account_id}>
-                        <MoneySelect money={money} unit={form.data.business_unit_id} value={form.data.account_id} onChange={(value) => form.setData('account_id', value)} />
+                        <MoneySelect
+                            money={money}
+                            unit={form.data.business_unit_id}
+                            value={form.data.account_id}
+                            onChange={(value) => form.setData('account_id', value)}
+                        />
                     </Field>
                     <Field label="Date paid" error={errors.paid_on}>
-                        <Input type="date" value={form.data.paid_on} onChange={(e) => form.setData('paid_on', e.target.value)} />
+                        <Input
+                            type="date"
+                            value={form.data.paid_on}
+                            onChange={(e) => form.setData('paid_on', e.target.value)}
+                        />
                     </Field>
                     <Field label="Amount paid" error={errors.amount_cents}>
                         <Input
@@ -217,7 +275,10 @@ function PayBills({
                         </Select>
                     </Field>
                     <Field label="Reference">
-                        <Input value={form.data.reference} onChange={(e) => form.setData('reference', e.target.value)} />
+                        <Input
+                            value={form.data.reference}
+                            onChange={(e) => form.setData('reference', e.target.value)}
+                        />
                     </Field>
                 </FieldGrid>
                 <div>
@@ -226,7 +287,11 @@ function PayBills({
                         documents={documents}
                         values={form.data.allocations}
                         onChange={(allocations) => form.setData('allocations', allocations)}
-                        empty={form.data.vendor_id ? 'No approved bills to pay for this vendor in this unit.' : 'Choose a vendor to see bills to pay.'}
+                        empty={
+                            form.data.vendor_id
+                                ? 'No approved bills to pay for this vendor in this unit.'
+                                : 'Choose a vendor to see bills to pay.'
+                        }
                     />
                 </div>
             </div>

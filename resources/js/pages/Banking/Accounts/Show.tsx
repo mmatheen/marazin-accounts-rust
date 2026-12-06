@@ -74,7 +74,9 @@ export default function MoneyAccountShow(props: Props) {
             <PageHeader
                 back={{ href: '/banking', label: 'Banking' }}
                 title={account.name}
-                description={[humanize(account.kind), account.bank_name, account.account_number, account.currency].filter(Boolean).join(' · ')}
+                description={[humanize(account.kind), account.bank_name, account.account_number, account.currency]
+                    .filter(Boolean)
+                    .join(' · ')}
                 actions={can.approve && <Button onClick={() => setEditing(true)}>Edit account</Button>}
             />
             <FigureStrip>
@@ -82,7 +84,10 @@ export default function MoneyAccountShow(props: Props) {
                 {petty ? (
                     <>
                         <Figure label="Float" value={<Cents value={account.float_cents} />} />
-                        <Figure label="To top up" value={<Cents value={Math.max(0, account.float_cents - balance_cents)} />} />
+                        <Figure
+                            label="To top up"
+                            value={<Cents value={Math.max(0, account.float_cents - balance_cents)} />}
+                        />
                         <Figure label="Last count" value={props.counts[0]?.counted_on ?? 'Never'} />
                     </>
                 ) : (
@@ -91,7 +96,13 @@ export default function MoneyAccountShow(props: Props) {
                         <Figure label="Last reconciled" value={props.reconciliations[0]?.statement_date ?? 'Never'} />
                         <Figure
                             label="Last statement balance"
-                            value={props.reconciliations[0] ? <Cents value={props.reconciliations[0].statement_balance_cents} /> : '—'}
+                            value={
+                                props.reconciliations[0] ? (
+                                    <Cents value={props.reconciliations[0].statement_balance_cents} />
+                                ) : (
+                                    '—'
+                                )
+                            }
                         />
                     </>
                 )}
@@ -135,7 +146,11 @@ function StatementLines({ account, lines, book_lines, accounts, cost_centres, ca
                     >
                         {({ processing, errors }) => (
                             <>
-                                <Field label="Statement file" hint="CSV or Excel export from the bank. Rules match lines as they come in." error={errors.statement}>
+                                <Field
+                                    label="Statement file"
+                                    hint="CSV or Excel export from the bank. Rules match lines as they come in."
+                                    error={errors.statement}
+                                >
                                     <input type="file" name="statement" accept=".csv,.xlsx,.xls" className="text-sm" />
                                 </Field>
                                 <Button type="submit" variant="primary" disabled={processing}>
@@ -148,7 +163,9 @@ function StatementLines({ account, lines, book_lines, accounts, cost_centres, ca
             )}
             <Panel title="Statement lines" flush>
                 {lines.data.length === 0 ? (
-                    <Empty title="No statement lines yet">Import the bank's statement to match it against the books.</Empty>
+                    <Empty title="No statement lines yet">
+                        Import the bank's statement to match it against the books.
+                    </Empty>
                 ) : (
                     <Table>
                         <thead>
@@ -172,8 +189,12 @@ function StatementLines({ account, lines, book_lines, accounts, cost_centres, ca
                                     <td>
                                         <StatusBadge value={line.status} />
                                     </td>
-                                    <td className="num">{line.amount_cents > 0 && <Cents value={line.amount_cents} />}</td>
-                                    <td className="num">{line.amount_cents < 0 && <Cents value={-line.amount_cents} />}</td>
+                                    <td className="num">
+                                        {line.amount_cents > 0 && <Cents value={line.amount_cents} />}
+                                    </td>
+                                    <td className="num">
+                                        {line.amount_cents < 0 && <Cents value={-line.amount_cents} />}
+                                    </td>
                                     <td className="text-right">
                                         {can.create && line.status === 'unmatched' && (
                                             <Button size="sm" onClick={() => setMatching(line)}>
@@ -230,7 +251,11 @@ function MatchLine({
         form.transform((data) =>
             data.mode === 'book'
                 ? { journal_line_id: toId(data.journal_line_id) }
-                : { account_id: toId(data.account_id), cost_centre_id: toId(data.cost_centre_id), memo: data.memo || null },
+                : {
+                      account_id: toId(data.account_id),
+                      cost_centre_id: toId(data.cost_centre_id),
+                      memo: data.memo || null,
+                  },
         );
         form.post(`/banking/statement-lines/${line.id}/match`, { preserveScroll: true, onSuccess: onClose });
     };
@@ -264,22 +289,35 @@ function MatchLine({
                 </Select>
                 {form.data.mode === 'book' ? (
                     <Field label="Book entry" hint="Entries with the same amount are listed first.">
-                        <Select value={form.data.journal_line_id} onChange={(e) => form.setData('journal_line_id', e.target.value)}>
+                        <Select
+                            value={form.data.journal_line_id}
+                            onChange={(e) => form.setData('journal_line_id', e.target.value)}
+                        >
                             <option value="">Choose an entry</option>
-                            {candidates.length > 0 && <optgroup label="Same amount">{candidates.map(bookOption)}</optgroup>}
-                            {others.length > 0 && <optgroup label="Other unmatched entries">{others.map(bookOption)}</optgroup>}
+                            {candidates.length > 0 && (
+                                <optgroup label="Same amount">{candidates.map(bookOption)}</optgroup>
+                            )}
+                            {others.length > 0 && (
+                                <optgroup label="Other unmatched entries">{others.map(bookOption)}</optgroup>
+                            )}
                         </Select>
                     </Field>
                 ) : (
                     <>
                         <FieldGrid>
                             <Field label="Account" error={errors.account_id}>
-                                <Select value={form.data.account_id} onChange={(e) => form.setData('account_id', e.target.value)}>
+                                <Select
+                                    value={form.data.account_id}
+                                    onChange={(e) => form.setData('account_id', e.target.value)}
+                                >
                                     <AccountOptions accounts={accounts} unit={unit} />
                                 </Select>
                             </Field>
                             <Field label="Cost centre">
-                                <Select value={form.data.cost_centre_id} onChange={(e) => form.setData('cost_centre_id', e.target.value)}>
+                                <Select
+                                    value={form.data.cost_centre_id}
+                                    onChange={(e) => form.setData('cost_centre_id', e.target.value)}
+                                >
                                     <CostCentreOptions centres={centres} unit={unit} />
                                 </Select>
                             </Field>
@@ -303,13 +341,17 @@ function Reconcile({ account, reconciliations, today, can }: Props) {
                 <Panel title="Reconcile to a statement">
                     <div className="space-y-3">
                         <p className="text-sm text-muted">
-                            Enter the closing balance from the bank statement. Matched lines up to that date are marked reconciled, and anything still
-                            uncleared is listed in the result.
+                            Enter the closing balance from the bank statement. Matched lines up to that date are marked
+                            reconciled, and anything still uncleared is listed in the result.
                         </p>
                         <FormErrors errors={errors} fields={['statement_date', 'statement_balance_cents']} />
                         <div className="flex flex-wrap items-end gap-3">
                             <Field label="Statement date" error={errors.statement_date}>
-                                <Input type="date" value={form.data.statement_date} onChange={(e) => form.setData('statement_date', e.target.value)} />
+                                <Input
+                                    type="date"
+                                    value={form.data.statement_date}
+                                    onChange={(e) => form.setData('statement_date', e.target.value)}
+                                />
                             </Field>
                             <Field label="Closing balance on the statement" error={errors.statement_balance_cents}>
                                 <Input
@@ -326,7 +368,9 @@ function Reconcile({ account, reconciliations, today, can }: Props) {
                                         statement_date: data.statement_date,
                                         statement_balance_cents: toCents(data.statement_balance),
                                     }));
-                                    form.post(`/banking/accounts/${account.id}/reconciliations`, { preserveScroll: true });
+                                    form.post(`/banking/accounts/${account.id}/reconciliations`, {
+                                        preserveScroll: true,
+                                    });
                                 }}
                             >
                                 Reconcile
@@ -336,7 +380,10 @@ function Reconcile({ account, reconciliations, today, can }: Props) {
                 </Panel>
             )}
             <Panel title="Past reconciliations" flush>
-                <Table head={['Statement date', 'Statement balance', 'Book balance', 'Difference']} empty="Not reconciled yet.">
+                <Table
+                    head={['Statement date', 'Statement balance', 'Book balance', 'Difference']}
+                    empty="Not reconciled yet."
+                >
                     {reconciliations.map((reconciliation) => (
                         <tr key={reconciliation.id}>
                             <td>{reconciliation.statement_date}</td>
@@ -347,7 +394,10 @@ function Reconcile({ account, reconciliations, today, can }: Props) {
                                 <Cents value={reconciliation.book_balance_cents} />
                             </td>
                             <td className="num">
-                                <Cents muted value={reconciliation.statement_balance_cents - reconciliation.book_balance_cents} />
+                                <Cents
+                                    muted
+                                    value={reconciliation.statement_balance_cents - reconciliation.book_balance_cents}
+                                />
                             </td>
                         </tr>
                     ))}
@@ -363,7 +413,14 @@ function Vouchers({ account, vouchers, others, accounts, cost_centres, locations
     return (
         <div className="space-y-6">
             {can.create && (
-                <Panel title="Record a voucher" actions={<Button size="sm" onClick={() => setToppingUp(true)}>Top up from the bank</Button>}>
+                <Panel
+                    title="Record a voucher"
+                    actions={
+                        <Button size="sm" onClick={() => setToppingUp(true)}>
+                            Top up from the bank
+                        </Button>
+                    }
+                >
                     <Form
                         action={`/banking/accounts/${account.id}/vouchers`}
                         method="post"
@@ -405,7 +462,12 @@ function Vouchers({ account, vouchers, others, accounts, cost_centres, locations
                                 </Field>
                                 <div className="flex flex-wrap items-end justify-between gap-3">
                                     <Field label="Receipt" error={errors.receipt}>
-                                        <input type="file" name="receipt" accept="application/pdf,image/*" className="text-sm" />
+                                        <input
+                                            type="file"
+                                            name="receipt"
+                                            accept="application/pdf,image/*"
+                                            className="text-sm"
+                                        />
                                     </Field>
                                     <Button type="submit" variant="primary" disabled={processing}>
                                         Record voucher
@@ -434,7 +496,15 @@ function Vouchers({ account, vouchers, others, accounts, cost_centres, locations
                     ))}
                 </Table>
             </Panel>
-            {toppingUp && <TopUp account={account} others={others} locations={locations} today={today} onClose={() => setToppingUp(false)} />}
+            {toppingUp && (
+                <TopUp
+                    account={account}
+                    others={others}
+                    locations={locations}
+                    today={today}
+                    onClose={() => setToppingUp(false)}
+                />
+            )}
         </div>
     );
 }
@@ -465,7 +535,12 @@ function TopUp({
                     <Button
                         variant="primary"
                         disabled={form.processing}
-                        onClick={() => form.post(`/banking/accounts/${account.id}/top-ups`, { preserveScroll: true, onSuccess: onClose })}
+                        onClick={() =>
+                            form.post(`/banking/accounts/${account.id}/top-ups`, {
+                                preserveScroll: true,
+                                onSuccess: onClose,
+                            })
+                        }
                     >
                         Top up
                     </Button>
@@ -473,12 +548,19 @@ function TopUp({
             }
         >
             <div className="space-y-4">
-                <p className="text-sm text-muted">Transfers what is needed to bring the box back to its float of {toRupees(account.float_cents)}.</p>
+                <p className="text-sm text-muted">
+                    Transfers what is needed to bring the box back to its float of {toRupees(account.float_cents)}.
+                </p>
                 <Field label="From" error={errors.from_money_account_id}>
-                    <Select value={form.data.from_money_account_id} onChange={(e) => form.setData('from_money_account_id', e.target.value)}>
+                    <Select
+                        value={form.data.from_money_account_id}
+                        onChange={(e) => form.setData('from_money_account_id', e.target.value)}
+                    >
                         <option value="">Choose a bank account</option>
                         {others
-                            .filter((other) => other.kind === 'bank' && other.business_unit_id === account.business_unit_id)
+                            .filter(
+                                (other) => other.kind === 'bank' && other.business_unit_id === account.business_unit_id,
+                            )
                             .map((other) => (
                                 <option key={other.id} value={other.id}>
                                     {other.name}
@@ -488,12 +570,19 @@ function TopUp({
                 </Field>
                 <FieldGrid>
                     <Field label="Location" error={errors.location_id}>
-                        <Select value={form.data.location_id} onChange={(e) => form.setData('location_id', e.target.value)}>
+                        <Select
+                            value={form.data.location_id}
+                            onChange={(e) => form.setData('location_id', e.target.value)}
+                        >
                             <LocationOptions locations={locations} unit={String(account.business_unit_id)} />
                         </Select>
                     </Field>
                     <Field label="Date" error={errors.transferred_on}>
-                        <Input type="date" value={form.data.transferred_on} onChange={(e) => form.setData('transferred_on', e.target.value)} />
+                        <Input
+                            type="date"
+                            value={form.data.transferred_on}
+                            onChange={(e) => form.setData('transferred_on', e.target.value)}
+                        />
                     </Field>
                 </FieldGrid>
             </div>
@@ -522,10 +611,17 @@ function Counts({ account, counts, locations, today, can }: Props) {
                                     </Field>
                                     <Field label="Location" error={errors.location_id}>
                                         <Select name="location_id">
-                                            <LocationOptions locations={locations} unit={String(account.business_unit_id)} />
+                                            <LocationOptions
+                                                locations={locations}
+                                                unit={String(account.business_unit_id)}
+                                            />
                                         </Select>
                                     </Field>
-                                    <Field label="Cash counted" hint="Any difference goes to cash over and short." error={errors.counted_cents}>
+                                    <Field
+                                        label="Cash counted"
+                                        hint="Any difference goes to cash over and short."
+                                        error={errors.counted_cents}
+                                    >
                                         <Input name="counted" inputMode="decimal" placeholder="0.00" />
                                     </Field>
                                 </FieldGrid>
@@ -607,21 +703,34 @@ function EditAccount({ account, onClose }: { account: MoneyAccount; onClose: () 
                 </Field>
                 {account.kind === 'petty_cash' ? (
                     <Field label="Float" error={errors.float_cents}>
-                        <Input inputMode="decimal" value={form.data.float} onChange={(e) => form.setData('float', e.target.value)} />
+                        <Input
+                            inputMode="decimal"
+                            value={form.data.float}
+                            onChange={(e) => form.setData('float', e.target.value)}
+                        />
                     </Field>
                 ) : (
                     <FieldGrid>
                         <Field label="Bank" error={errors.bank_name}>
-                            <Input value={form.data.bank_name} onChange={(e) => form.setData('bank_name', e.target.value)} />
+                            <Input
+                                value={form.data.bank_name}
+                                onChange={(e) => form.setData('bank_name', e.target.value)}
+                            />
                         </Field>
                         <Field label="Account number" error={errors.account_number}>
-                            <Input value={form.data.account_number} onChange={(e) => form.setData('account_number', e.target.value)} />
+                            <Input
+                                value={form.data.account_number}
+                                onChange={(e) => form.setData('account_number', e.target.value)}
+                            />
                         </Field>
                     </FieldGrid>
                 )}
-                <Checkbox label="Open for new transactions" checked={form.data.is_active} onChange={(e) => form.setData('is_active', e.target.checked)} />
+                <Checkbox
+                    label="Open for new transactions"
+                    checked={form.data.is_active}
+                    onChange={(e) => form.setData('is_active', e.target.checked)}
+                />
             </div>
         </Modal>
     );
 }
-

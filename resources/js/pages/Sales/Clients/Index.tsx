@@ -31,18 +31,28 @@ export default function ClientsIndex({ clients, units, can }: { clients: Client[
             />
             <Panel flush>
                 <FilterBar count={`${shown.length} clients`}>
-                    <Input className="max-w-xs" placeholder="Search clients" value={search} onChange={(e) => setSearch(e.target.value)} />
+                    <Input
+                        className="max-w-xs"
+                        placeholder="Search clients"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
                 </FilterBar>
                 {shown.length === 0 ? (
                     <Empty title={scoped.length === 0 ? 'No clients yet' : 'No clients match'}>
-                        {scoped.length === 0 ? 'Add a client before drafting their first invoice or quote.' : 'Try another search.'}
+                        {scoped.length === 0
+                            ? 'Add a client before drafting their first invoice or quote.'
+                            : 'Try another search.'}
                     </Empty>
                 ) : (
                     <Table head={['Client', 'Unit', 'Phone', 'Credit days', '']}>
                         {shown.map((client) => (
                             <tr key={client.id}>
                                 <td>
-                                    <Link href={`/sales/clients/${client.id}`} className="font-medium text-[var(--unit)] hover:underline">
+                                    <Link
+                                        href={`/sales/clients/${client.id}`}
+                                        className="font-medium text-[var(--unit)] hover:underline"
+                                    >
                                         {client.name}
                                     </Link>
                                     <div className="text-xs text-muted">{client.email ?? 'No email'}</div>
@@ -58,7 +68,14 @@ export default function ClientsIndex({ clients, units, can }: { clients: Client[
                     </Table>
                 )}
             </Panel>
-            <PartyForm open={adding} onClose={() => setAdding(false)} kind="client" action="/sales/clients" method="post" units={units} />
+            <PartyForm
+                open={adding}
+                onClose={() => setAdding(false)}
+                kind="client"
+                action="/sales/clients"
+                method="post"
+                units={units}
+            />
         </AppLayout>
     );
 }

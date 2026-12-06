@@ -83,7 +83,10 @@ export default function PartyForm({
             <div className="space-y-4">
                 {kind === 'client' && method === 'post' && (
                     <Field label="Unit" error={errors.business_unit_id}>
-                        <Select value={form.data.business_unit_id} onChange={(e) => form.setData('business_unit_id', e.target.value)}>
+                        <Select
+                            value={form.data.business_unit_id}
+                            onChange={(e) => form.setData('business_unit_id', e.target.value)}
+                        >
                             <UnitOptions units={units} />
                         </Select>
                     </Field>
@@ -93,17 +96,33 @@ export default function PartyForm({
                 </Field>
                 <FieldGrid>
                     <Field label="Email" error={errors.email}>
-                        <Input type="email" value={form.data.email} onChange={(e) => form.setData('email', e.target.value)} />
+                        <Input
+                            type="email"
+                            value={form.data.email}
+                            onChange={(e) => form.setData('email', e.target.value)}
+                        />
                     </Field>
                     <Field label="Phone" error={errors.phone}>
                         <Input value={form.data.phone} onChange={(e) => form.setData('phone', e.target.value)} />
                     </Field>
-                    <Field label="Credit days" hint="Days until an invoice or bill falls due." error={errors.credit_days}>
-                        <Input inputMode="numeric" value={form.data.credit_days} onChange={(e) => form.setData('credit_days', e.target.value)} />
+                    <Field
+                        label="Credit days"
+                        hint="Days until an invoice or bill falls due."
+                        error={errors.credit_days}
+                    >
+                        <Input
+                            inputMode="numeric"
+                            value={form.data.credit_days}
+                            onChange={(e) => form.setData('credit_days', e.target.value)}
+                        />
                     </Field>
                     {kind === 'vendor' && method === 'post' && (
                         <Field label="Currency" error={errors.currency}>
-                            <Input value={form.data.currency} maxLength={3} onChange={(e) => form.setData('currency', e.target.value.toUpperCase())} />
+                            <Input
+                                value={form.data.currency}
+                                maxLength={3}
+                                onChange={(e) => form.setData('currency', e.target.value.toUpperCase())}
+                            />
                         </Field>
                     )}
                 </FieldGrid>

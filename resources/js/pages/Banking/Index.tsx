@@ -2,7 +2,18 @@ import { Link, useForm } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 
-import { Cents, FieldGrid, FormErrors, LocationOptions, UnitOptions, nameOf, toCents, toId, useDefaultUnit, useUnitScope } from '@/components/accounting/kit';
+import {
+    Cents,
+    FieldGrid,
+    FormErrors,
+    LocationOptions,
+    UnitOptions,
+    nameOf,
+    toCents,
+    toId,
+    useDefaultUnit,
+    useUnitScope,
+} from '@/components/accounting/kit';
 import {
     Badge,
     Button,
@@ -19,10 +30,19 @@ import {
     Table,
     Tabs,
     UnitTag,
+    buttonClasses,
     humanize,
 } from '@/components/ui';
 import AppLayout from '@/layouts/AppLayout';
-import type { Abilities, FundTransfer, MoneyAccountRow, Paginated, PettyCashCount, Place, Unit } from '@/types/accounting';
+import type {
+    Abilities,
+    FundTransfer,
+    MoneyAccountRow,
+    Paginated,
+    PettyCashCount,
+    Place,
+    Unit,
+} from '@/types/accounting';
 
 interface Props {
     accounts: MoneyAccountRow[];
@@ -51,6 +71,9 @@ export default function BankingIndex({ accounts, transfers, counts, units, locat
                 description="Bank accounts, petty cash boxes and cards, with transfers between them and bank reconciliations."
                 actions={
                     <>
+                        <Link href="/banking/rules" className={buttonClasses('ghost')}>
+                            Bank rules
+                        </Link>
                         {can.create && <Button onClick={() => setDialog('transfer')}>Transfer money</Button>}
                         {can.approve && (
                             <Button variant="primary" icon={<Plus size={16} />} onClick={() => setDialog('account')}>
@@ -63,8 +86,12 @@ export default function BankingIndex({ accounts, transfers, counts, units, locat
             <FigureStrip>
                 <Figure label="In the bank" value={<Cents value={total('bank')} />} />
                 <Figure label="Petty cash" value={<Cents value={total('petty_cash')} />} />
-                <Figure label="Owed on cards" value={<Cents value={-total('card')} />} />
-                <Figure label="Accounts" value={shown.length} sub={`${banks.filter((a) => !a.last_reconciled_on).length} never reconciled`} />
+                <Figure label="Owed on cards" value={<Cents value={-total('card') || 0} />} />
+                <Figure
+                    label="Accounts"
+                    value={shown.length}
+                    sub={`${banks.filter((a) => !a.last_reconciled_on).length} never reconciled`}
+                />
             </FigureStrip>
             <Tabs
                 value={view}
@@ -80,7 +107,9 @@ export default function BankingIndex({ accounts, transfers, counts, units, locat
             {view === 'accounts' && (
                 <Panel flush>
                     {shown.length === 0 ? (
-                        <Empty title="No accounts yet">Add the company's bank accounts, petty cash boxes and cards.</Empty>
+                        <Empty title="No accounts yet">
+                            Add the company's bank accounts, petty cash boxes and cards.
+                        </Empty>
                     ) : (
                         <Table>
                             <thead>
@@ -95,11 +124,18 @@ export default function BankingIndex({ accounts, transfers, counts, units, locat
                                 {shown.map((account) => (
                                     <tr key={account.id}>
                                         <td>
-                                            <Link href={`/banking/accounts/${account.id}`} className="font-medium text-[var(--unit)] hover:underline">
+                                            <Link
+                                                href={`/banking/accounts/${account.id}`}
+                                                className="font-medium text-[var(--unit)] hover:underline"
+                                            >
                                                 {account.name}
                                             </Link>
                                             <div className="text-xs text-muted">
-                                                {[account.bank_name, account.account_number, account.currency !== 'LKR' ? account.currency : null]
+                                                {[
+                                                    account.bank_name,
+                                                    account.account_number,
+                                                    account.currency !== 'LKR' ? account.currency : null,
+                                                ]
                                                     .filter(Boolean)
                                                     .join(' · ') || ' '}
                                             </div>
@@ -108,7 +144,9 @@ export default function BankingIndex({ accounts, transfers, counts, units, locat
                                             {humanize(account.kind)} {!account.is_active && <Badge>Closed</Badge>}
                                         </td>
                                         <td>
-                                            <UnitTag unit={units.find((unit) => unit.id === account.business_unit_id)} />
+                                            <UnitTag
+                                                unit={units.find((unit) => unit.id === account.business_unit_id)}
+                                            />
                                         </td>
                                         <td className="num">
                                             <Cents value={account.balance_cents} />
@@ -144,7 +182,10 @@ export default function BankingIndex({ accounts, transfers, counts, units, locat
 
             {view === 'reconcile' && (
                 <Panel flush>
-                    <Table head={['Account', 'Last reconciled', 'Book balance', '']} empty="No bank accounts or cards yet.">
+                    <Table
+                        head={['Account', 'Last reconciled', 'Book balance', '']}
+                        empty="No bank accounts or cards yet."
+                    >
                         {banks.map((account) => (
                             <tr key={account.id}>
                                 <td className="font-medium">{account.name}</td>
@@ -153,7 +194,10 @@ export default function BankingIndex({ accounts, transfers, counts, units, locat
                                     <Cents value={account.balance_cents} />
                                 </td>
                                 <td className="text-right">
-                                    <Link href={`/banking/accounts/${account.id}`} className="text-[13px] text-[var(--unit)] hover:underline">
+                                    <Link
+                                        href={`/banking/accounts/${account.id}`}
+                                        className="text-[13px] text-[var(--unit)] hover:underline"
+                                    >
                                         Import statement and reconcile
                                     </Link>
                                 </td>
@@ -165,12 +209,18 @@ export default function BankingIndex({ accounts, transfers, counts, units, locat
 
             {view === 'counts' && (
                 <Panel flush>
-                    <Table head={['Date', 'Box', 'Counted', 'Books', 'Difference', 'Notes']} empty="No petty cash counts yet.">
+                    <Table
+                        head={['Date', 'Box', 'Counted', 'Books', 'Difference', 'Notes']}
+                        empty="No petty cash counts yet."
+                    >
                         {counts.map((count) => (
                             <tr key={count.id}>
                                 <td>{count.counted_on}</td>
                                 <td>
-                                    <Link href={`/banking/accounts/${count.money_account_id}`} className="text-[var(--unit)] hover:underline">
+                                    <Link
+                                        href={`/banking/accounts/${count.money_account_id}`}
+                                        className="text-[var(--unit)] hover:underline"
+                                    >
                                         {nameOf(accounts, count.money_account_id)}
                                     </Link>
                                 </td>
@@ -191,7 +241,13 @@ export default function BankingIndex({ accounts, transfers, counts, units, locat
             )}
 
             <NewAccount open={dialog === 'account'} onClose={() => setDialog(null)} units={units} />
-            <NewTransfer open={dialog === 'transfer'} onClose={() => setDialog(null)} accounts={accounts} locations={locations} today={today} />
+            <NewTransfer
+                open={dialog === 'transfer'}
+                onClose={() => setDialog(null)}
+                accounts={accounts}
+                locations={locations}
+                today={today}
+            />
         </AppLayout>
     );
 }
@@ -234,10 +290,15 @@ function NewAccount({ open, onClose, units }: { open: boolean; onClose: () => vo
             }
         >
             <div className="space-y-4">
-                <p className="text-sm text-muted">Each account gets its own ledger account so its balance shows in the books.</p>
+                <p className="text-sm text-muted">
+                    Each account gets its own ledger account so its balance shows in the books.
+                </p>
                 <FieldGrid>
                     <Field label="Unit" error={errors.business_unit_id}>
-                        <Select value={form.data.business_unit_id} onChange={(e) => form.setData('business_unit_id', e.target.value)}>
+                        <Select
+                            value={form.data.business_unit_id}
+                            onChange={(e) => form.setData('business_unit_id', e.target.value)}
+                        >
                             <UnitOptions units={units} />
                         </Select>
                     </Field>
@@ -250,23 +311,41 @@ function NewAccount({ open, onClose, units }: { open: boolean; onClose: () => vo
                     </Field>
                 </FieldGrid>
                 <Field label="Name" error={errors.name}>
-                    <Input value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} placeholder="Commercial Bank current account" />
+                    <Input
+                        value={form.data.name}
+                        onChange={(e) => form.setData('name', e.target.value)}
+                        placeholder="Commercial Bank current account"
+                    />
                 </Field>
                 {form.data.kind !== 'petty_cash' ? (
                     <FieldGrid columns={3}>
                         <Field label="Bank" error={errors.bank_name}>
-                            <Input value={form.data.bank_name} onChange={(e) => form.setData('bank_name', e.target.value)} />
+                            <Input
+                                value={form.data.bank_name}
+                                onChange={(e) => form.setData('bank_name', e.target.value)}
+                            />
                         </Field>
                         <Field label="Account number" error={errors.account_number}>
-                            <Input value={form.data.account_number} onChange={(e) => form.setData('account_number', e.target.value)} />
+                            <Input
+                                value={form.data.account_number}
+                                onChange={(e) => form.setData('account_number', e.target.value)}
+                            />
                         </Field>
                         <Field label="Currency" error={errors.currency}>
-                            <Input maxLength={3} value={form.data.currency} onChange={(e) => form.setData('currency', e.target.value.toUpperCase())} />
+                            <Input
+                                maxLength={3}
+                                value={form.data.currency}
+                                onChange={(e) => form.setData('currency', e.target.value.toUpperCase())}
+                            />
                         </Field>
                     </FieldGrid>
                 ) : (
                     <Field label="Float" hint="The amount the box is topped back up to." error={errors.float_cents}>
-                        <Input inputMode="decimal" value={form.data.float} onChange={(e) => form.setData('float', e.target.value)} />
+                        <Input
+                            inputMode="decimal"
+                            value={form.data.float}
+                            onChange={(e) => form.setData('float', e.target.value)}
+                        />
                     </Field>
                 )}
             </div>
@@ -340,32 +419,64 @@ function NewTransfer({
             }
         >
             <div className="space-y-4">
-                <p className="text-sm text-muted">Transfers above the approval limit wait for approval before they post.</p>
-                <FormErrors errors={errors} fields={['from_money_account_id', 'to_money_account_id', 'location_id', 'transferred_on', 'amount_cents']} />
+                <p className="text-sm text-muted">
+                    Transfers above the approval limit wait for approval before they post.
+                </p>
+                <FormErrors
+                    errors={errors}
+                    fields={[
+                        'from_money_account_id',
+                        'to_money_account_id',
+                        'location_id',
+                        'transferred_on',
+                        'amount_cents',
+                    ]}
+                />
                 <FieldGrid>
                     <Field label="From" error={errors.from_money_account_id}>
-                        <Select value={form.data.from_money_account_id} onChange={(e) => form.setData('from_money_account_id', e.target.value)}>
+                        <Select
+                            value={form.data.from_money_account_id}
+                            onChange={(e) => form.setData('from_money_account_id', e.target.value)}
+                        >
                             {options}
                         </Select>
                     </Field>
                     <Field label="To" error={errors.to_money_account_id}>
-                        <Select value={form.data.to_money_account_id} onChange={(e) => form.setData('to_money_account_id', e.target.value)}>
+                        <Select
+                            value={form.data.to_money_account_id}
+                            onChange={(e) => form.setData('to_money_account_id', e.target.value)}
+                        >
                             {options}
                         </Select>
                     </Field>
                     <Field label="Amount" error={errors.amount_cents}>
-                        <Input inputMode="decimal" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} placeholder="0.00" />
+                        <Input
+                            inputMode="decimal"
+                            value={form.data.amount}
+                            onChange={(e) => form.setData('amount', e.target.value)}
+                            placeholder="0.00"
+                        />
                     </Field>
                     <Field label="Date" error={errors.transferred_on}>
-                        <Input type="date" value={form.data.transferred_on} onChange={(e) => form.setData('transferred_on', e.target.value)} />
+                        <Input
+                            type="date"
+                            value={form.data.transferred_on}
+                            onChange={(e) => form.setData('transferred_on', e.target.value)}
+                        />
                     </Field>
                     <Field label="Location" error={errors.location_id}>
-                        <Select value={form.data.location_id} onChange={(e) => form.setData('location_id', e.target.value)}>
+                        <Select
+                            value={form.data.location_id}
+                            onChange={(e) => form.setData('location_id', e.target.value)}
+                        >
                             <LocationOptions locations={locations} />
                         </Select>
                     </Field>
                     <Field label="Reference">
-                        <Input value={form.data.reference} onChange={(e) => form.setData('reference', e.target.value)} />
+                        <Input
+                            value={form.data.reference}
+                            onChange={(e) => form.setData('reference', e.target.value)}
+                        />
                     </Field>
                 </FieldGrid>
             </div>

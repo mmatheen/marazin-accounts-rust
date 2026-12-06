@@ -136,8 +136,15 @@ pub async fn update_account(
 pub async fn account(
     Authenticated(user): Authenticated<User>,
     account: Account,
-    Query(filters): Query<ReportFilters>,
+    Query(mut filters): Query<ReportFilters>,
+    session: Session,
 ) -> laravel::Result<Page> {
+    filters.business_unit_id = scoped(&session, filters.business_unit_id);
+    if filters.business_unit_id.is_none()
+        && let UnitAccess::Only(ids) = access::units_for(&user, Module::Ledger, Action::View).await?
+    {
+        filters.business_unit_id = ids.first().copied();
+    }
     let filter = (filters.business_unit_id, filters.from, filters.to, filters.basis);
     let Json(ledger) = account_ledgers::show(Authenticated(user.clone()), account, Query(filters)).await?;
     Ok(inertia::render(

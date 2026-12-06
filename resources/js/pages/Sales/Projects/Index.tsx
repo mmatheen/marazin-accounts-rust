@@ -3,7 +3,20 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 
 import { FieldGrid, UnitOptions, nameOf, toId, useDefaultUnit, useUnitScope } from '@/components/accounting/kit';
-import { Badge, Button, Empty, Field, FilterBar, Input, Modal, PageHeader, Panel, Select, Table, UnitTag } from '@/components/ui';
+import {
+    Badge,
+    Button,
+    Empty,
+    Field,
+    FilterBar,
+    Input,
+    Modal,
+    PageHeader,
+    Panel,
+    Select,
+    Table,
+    UnitTag,
+} from '@/components/ui';
 import AppLayout from '@/layouts/AppLayout';
 import type { Abilities, Client, Project, Unit } from '@/types/accounting';
 
@@ -25,7 +38,11 @@ export default function ProjectsIndex({
     const form = useForm({ business_unit_id: useDefaultUnit(units), client_id: '', name: '' });
     const errors = form.errors as Record<string, string | undefined>;
     const submit = () => {
-        form.transform((data) => ({ business_unit_id: toId(data.business_unit_id), client_id: toId(data.client_id), name: data.name }));
+        form.transform((data) => ({
+            business_unit_id: toId(data.business_unit_id),
+            client_id: toId(data.client_id),
+            name: data.name,
+        }));
         form.post('/sales/projects', {
             onSuccess: () => {
                 form.reset();
@@ -49,7 +66,12 @@ export default function ProjectsIndex({
             />
             <Panel flush>
                 <FilterBar count={`${shown.length} projects`}>
-                    <Input className="max-w-xs" placeholder="Search projects" value={search} onChange={(e) => setSearch(e.target.value)} />
+                    <Input
+                        className="max-w-xs"
+                        placeholder="Search projects"
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
                 </FilterBar>
                 {shown.length === 0 ? (
                     <Empty title="No projects yet">Add a project to tag its invoices and costs.</Empty>
@@ -69,7 +91,11 @@ export default function ProjectsIndex({
                                             size="sm"
                                             variant="ghost"
                                             onClick={() =>
-                                                router.patch(`/sales/projects/${project.id}`, { is_active: !project.is_active }, { preserveScroll: true })
+                                                router.patch(
+                                                    `/sales/projects/${project.id}`,
+                                                    { is_active: !project.is_active },
+                                                    { preserveScroll: true },
+                                                )
                                             }
                                         >
                                             {project.is_active ? 'Close' : 'Reopen'}
@@ -100,15 +126,25 @@ export default function ProjectsIndex({
                     </Field>
                     <FieldGrid>
                         <Field label="Unit" error={errors.business_unit_id}>
-                            <Select value={form.data.business_unit_id} onChange={(e) => form.setData('business_unit_id', e.target.value)}>
+                            <Select
+                                value={form.data.business_unit_id}
+                                onChange={(e) => form.setData('business_unit_id', e.target.value)}
+                            >
                                 <UnitOptions units={units} />
                             </Select>
                         </Field>
                         <Field label="Client" error={errors.client_id}>
-                            <Select value={form.data.client_id} onChange={(e) => form.setData('client_id', e.target.value)}>
+                            <Select
+                                value={form.data.client_id}
+                                onChange={(e) => form.setData('client_id', e.target.value)}
+                            >
                                 <option value="">No client</option>
                                 {clients
-                                    .filter((client) => !form.data.business_unit_id || String(client.business_unit_id) === form.data.business_unit_id)
+                                    .filter(
+                                        (client) =>
+                                            !form.data.business_unit_id ||
+                                            String(client.business_unit_id) === form.data.business_unit_id,
+                                    )
                                     .map((client) => (
                                         <option key={client.id} value={client.id}>
                                             {client.name}

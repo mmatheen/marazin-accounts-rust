@@ -7,7 +7,17 @@ import { Pager } from '@/components/accounting/kit';
 import { billTabs } from '@/components/accounting/salesTabs';
 import { Button, Empty, FilterBar, PageHeader, Panel, Tabs } from '@/components/ui';
 import AppLayout from '@/layouts/AppLayout';
-import type { Abilities, AccountOption, Bill, CostCentreOption, MoneyOption, Paginated, Place, Unit, Vendor } from '@/types/accounting';
+import type {
+    Abilities,
+    AccountOption,
+    Bill,
+    CostCentreOption,
+    MoneyOption,
+    Paginated,
+    Place,
+    Unit,
+    Vendor,
+} from '@/types/accounting';
 
 interface Props {
     bills: Paginated<Bill>;
@@ -42,7 +52,9 @@ export default function BillsIndex({ bills, tab, can, ...lookups }: Props) {
                 <FilterBar count={`${bills.total} bills`} />
                 {bills.data.length === 0 ? (
                     <Empty title={tab === 'to_pay' ? 'Nothing to pay' : 'No bills yet'}>
-                        {tab === 'to_pay' ? 'Approved bills that still need paying show here.' : 'Record a supplier bill when it arrives.'}
+                        {tab === 'to_pay'
+                            ? 'Approved bills that still need paying show here.'
+                            : 'Record a supplier bill when it arrives.'}
                     </Empty>
                 ) : (
                     <BillTable bills={bills.data} vendors={lookups.vendors} kind="bill" />

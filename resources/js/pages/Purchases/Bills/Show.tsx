@@ -18,7 +18,15 @@ import {
     buttonClasses,
 } from '@/components/ui';
 import AppLayout from '@/layouts/AppLayout';
-import type { Abilities, AccountOption, Bill, CostCentreOption, Unit, VendorCredit, VendorPaymentAllocation } from '@/types/accounting';
+import type {
+    Abilities,
+    AccountOption,
+    Bill,
+    CostCentreOption,
+    Unit,
+    VendorCredit,
+    VendorPaymentAllocation,
+} from '@/types/accounting';
 
 interface Props {
     bill: Bill;
@@ -37,7 +45,9 @@ export default function BillShow({ bill, allocations, credits, units, accounts, 
     const outstanding = bill.total_cents - bill.paid_cents - bill.credited_cents;
     const isOpen = bill.status === 'open' || bill.status === 'partially_paid';
     const canSubmit = bill.status === 'draft' || bill.status === 'rejected';
-    const back = isExpense ? { href: '/purchases/expenses', label: 'Expenses' } : { href: '/purchases/bills', label: 'Bills' };
+    const back = isExpense
+        ? { href: '/purchases/expenses', label: 'Expenses' }
+        : { href: '/purchases/bills', label: 'Bills' };
 
     return (
         <AppLayout pageErrorKeys={['bill', 'attachment']}>
@@ -45,10 +55,16 @@ export default function BillShow({ bill, allocations, credits, units, accounts, 
                 back={back}
                 title={
                     <span className="flex items-center gap-3">
-                        {bill.number ?? (isExpense ? 'Draft expense' : 'Draft bill')} <StatusBadge value={bill.status} />
+                        {bill.number ?? (isExpense ? 'Draft expense' : 'Draft bill')}{' '}
+                        <StatusBadge value={bill.status} />
                     </span>
                 }
-                description={[bill.vendor?.name, bill.vendor_reference, `dated ${bill.bill_date}`, isExpense ? null : `due ${bill.due_on}`]
+                description={[
+                    bill.vendor?.name,
+                    bill.vendor_reference,
+                    `dated ${bill.bill_date}`,
+                    isExpense ? null : `due ${bill.due_on}`,
+                ]
                     .filter(Boolean)
                     .join(' · ')}
                 actions={
@@ -76,7 +92,9 @@ export default function BillShow({ bill, allocations, credits, units, accounts, 
 
             {canSubmit && !bill.attachment_path && (
                 <div className="mb-6">
-                    <Alert tone="warn">Attach the {isExpense ? 'receipt' : 'bill'} before sending it for approval.</Alert>
+                    <Alert tone="warn">
+                        Attach the {isExpense ? 'receipt' : 'bill'} before sending it for approval.
+                    </Alert>
                 </div>
             )}
 
@@ -84,9 +102,16 @@ export default function BillShow({ bill, allocations, credits, units, accounts, 
                 <Figure
                     label="Total"
                     value={<Cents value={bill.total_cents} />}
-                    sub={bill.currency !== 'LKR' ? `${bill.currency} ${((bill.foreign_total_cents ?? 0) / 100).toFixed(2)} at ${bill.exchange_rate}` : undefined}
+                    sub={
+                        bill.currency !== 'LKR'
+                            ? `${bill.currency} ${((bill.foreign_total_cents ?? 0) / 100).toFixed(2)} at ${bill.exchange_rate}`
+                            : undefined
+                    }
                 />
-                <Figure label="Paid" value={<Cents value={isExpense && bill.status === 'paid' ? bill.total_cents : bill.paid_cents} />} />
+                <Figure
+                    label="Paid"
+                    value={<Cents value={isExpense && bill.status === 'paid' ? bill.total_cents : bill.paid_cents} />}
+                />
                 <Figure label="Credited" value={<Cents value={bill.credited_cents} />} />
                 <Figure label="Still to pay" value={<Cents value={isOpen ? outstanding : 0} />} />
             </FigureStrip>
@@ -125,7 +150,12 @@ export default function BillShow({ bill, allocations, credits, units, accounts, 
                             {({ processing, errors }) => (
                                 <>
                                     <Field label="File" hint="PDF or photo." error={errors.attachment}>
-                                        <input type="file" name="attachment" accept="application/pdf,image/*" className="text-sm" />
+                                        <input
+                                            type="file"
+                                            name="attachment"
+                                            accept="application/pdf,image/*"
+                                            className="text-sm"
+                                        />
                                     </Field>
                                     <Button type="submit" disabled={processing}>
                                         {bill.attachment_path ? 'Replace' : 'Attach'}
@@ -168,7 +198,13 @@ export default function BillShow({ bill, allocations, credits, units, accounts, 
                 )}
             </div>
 
-            <CreditDialog open={crediting} onClose={() => setCrediting(false)} bill={bill} today={today} outstanding={outstanding} />
+            <CreditDialog
+                open={crediting}
+                onClose={() => setCrediting(false)}
+                bill={bill}
+                today={today}
+                outstanding={outstanding}
+            />
         </AppLayout>
     );
 }
@@ -200,7 +236,11 @@ function CreditDialog({
                         variant="primary"
                         disabled={form.processing}
                         onClick={() => {
-                            form.transform((data) => ({ amount_cents: toCents(data.amount), issued_on: data.issued_on, reason: data.reason }));
+                            form.transform((data) => ({
+                                amount_cents: toCents(data.amount),
+                                issued_on: data.issued_on,
+                                reason: data.reason,
+                            }));
                             form.post(`/purchases/bills/${bill.id}/vendor-credits`, { onSuccess: onClose });
                         }}
                     >
@@ -213,10 +253,18 @@ function CreditDialog({
                 <p className="text-sm text-muted">A credit note from the vendor reduces what is owed on this bill.</p>
                 <FieldGrid>
                     <Field label="Amount" error={errors.amount_cents}>
-                        <Input inputMode="decimal" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} />
+                        <Input
+                            inputMode="decimal"
+                            value={form.data.amount}
+                            onChange={(e) => form.setData('amount', e.target.value)}
+                        />
                     </Field>
                     <Field label="Date" error={errors.issued_on}>
-                        <Input type="date" value={form.data.issued_on} onChange={(e) => form.setData('issued_on', e.target.value)} />
+                        <Input
+                            type="date"
+                            value={form.data.issued_on}
+                            onChange={(e) => form.setData('issued_on', e.target.value)}
+                        />
                     </Field>
                 </FieldGrid>
                 <Field label="Reason" error={errors.reason}>

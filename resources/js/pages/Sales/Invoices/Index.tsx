@@ -174,7 +174,9 @@ export default function InvoicesIndex({ invoices, clients, units, locations, acc
                 <Pager
                     page={invoices.current_page}
                     last={invoices.last_page}
-                    href={(page) => `/sales/invoices?${new URLSearchParams({ ...Object.fromEntries(params), page: String(page) })}`}
+                    href={(page) =>
+                        `/sales/invoices?${new URLSearchParams({ ...Object.fromEntries(params), page: String(page) })}`
+                    }
                 />
             </Panel>
 
@@ -304,7 +306,11 @@ function NewInvoice({
                         />
                     </Field>
                     <Field label="Due date" hint="Leave blank to use the client's credit days." error={errors.due_on}>
-                        <Input type="date" value={form.data.due_on} onChange={(e) => form.setData('due_on', e.target.value)} />
+                        <Input
+                            type="date"
+                            value={form.data.due_on}
+                            onChange={(e) => form.setData('due_on', e.target.value)}
+                        />
                     </Field>
                 </FieldGrid>
                 <SalesLines

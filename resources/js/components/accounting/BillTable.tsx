@@ -6,7 +6,15 @@ import type { Bill, Vendor } from '@/types/accounting';
 import { Cents, nameOf } from './kit';
 
 /** Bills or expenses as a list; the first column links to the bill. */
-export default function BillTable({ bills, vendors, kind }: { bills: Bill[]; vendors: Vendor[]; kind: 'bill' | 'expense' }) {
+export default function BillTable({
+    bills,
+    vendors,
+    kind,
+}: {
+    bills: Bill[];
+    vendors: Vendor[];
+    kind: 'bill' | 'expense';
+}) {
     return (
         <Table>
             <thead>
@@ -24,11 +32,18 @@ export default function BillTable({ bills, vendors, kind }: { bills: Bill[]; ven
                 {bills.map((bill) => (
                     <tr key={bill.id}>
                         <td>
-                            <Link href={`/purchases/bills/${bill.id}`} className="font-medium text-[var(--unit)] hover:underline">
+                            <Link
+                                href={`/purchases/bills/${bill.id}`}
+                                className="font-medium text-[var(--unit)] hover:underline"
+                            >
                                 {bill.number ?? 'Draft'}
                             </Link>
                             <div className="text-xs text-muted">
-                                {[bill.vendor_reference, bill.currency !== 'LKR' ? bill.currency : null, bill.attachment_path ? null : 'No receipt yet']
+                                {[
+                                    bill.vendor_reference,
+                                    bill.currency !== 'LKR' ? bill.currency : null,
+                                    bill.attachment_path ? null : 'No receipt yet',
+                                ]
                                     .filter(Boolean)
                                     .join(' · ')}
                             </div>

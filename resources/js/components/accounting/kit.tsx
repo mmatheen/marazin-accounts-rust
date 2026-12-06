@@ -8,7 +8,15 @@ import { Alert, Button, Money, Select, cx } from '@/components/ui';
 import type { AccountOption, CostCentreOption, MoneyOption, Place, Unit } from '@/types/accounting';
 
 /** An amount in cents shown as rupees. */
-export function Cents({ value, muted, className }: { value: number | null | undefined; muted?: boolean; className?: string }) {
+export function Cents({
+    value,
+    muted,
+    className,
+}: {
+    value: number | null | undefined;
+    muted?: boolean;
+    className?: string;
+}) {
     return <Money value={(value ?? 0) / 100} muted={muted} className={className} />;
 }
 
@@ -67,7 +75,9 @@ export function UnitOptions({ units }: { units: Unit[] }) {
 }
 
 export function LocationOptions({ locations, unit }: { locations: Place[]; unit?: string }) {
-    const shown = locations.filter((place) => !unit || place.business_unit_id === null || String(place.business_unit_id) === unit);
+    const shown = locations.filter(
+        (place) => !unit || place.business_unit_id === null || String(place.business_unit_id) === unit,
+    );
     return (
         <>
             <option value="">Choose a location</option>

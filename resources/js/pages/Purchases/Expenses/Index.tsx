@@ -6,7 +6,17 @@ import BillTable from '@/components/accounting/BillTable';
 import { Pager } from '@/components/accounting/kit';
 import { Button, Empty, FilterBar, PageHeader, Panel } from '@/components/ui';
 import AppLayout from '@/layouts/AppLayout';
-import type { Abilities, AccountOption, Bill, CostCentreOption, MoneyOption, Paginated, Place, Unit, Vendor } from '@/types/accounting';
+import type {
+    Abilities,
+    AccountOption,
+    Bill,
+    CostCentreOption,
+    MoneyOption,
+    Paginated,
+    Place,
+    Unit,
+    Vendor,
+} from '@/types/accounting';
 
 interface Props {
     expenses: Paginated<Bill>;
@@ -42,7 +52,11 @@ export default function ExpensesIndex({ expenses, can, ...lookups }: Props) {
                 ) : (
                     <BillTable bills={expenses.data} vendors={lookups.vendors} kind="expense" />
                 )}
-                <Pager page={expenses.current_page} last={expenses.last_page} href={(page) => `/purchases/expenses?page=${page}`} />
+                <Pager
+                    page={expenses.current_page}
+                    last={expenses.last_page}
+                    href={(page) => `/purchases/expenses?page=${page}`}
+                />
             </Panel>
             <BillForm open={adding} onClose={() => setAdding(false)} kind="expense" {...lookups} />
         </AppLayout>

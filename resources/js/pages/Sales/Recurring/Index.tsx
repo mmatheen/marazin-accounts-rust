@@ -2,9 +2,32 @@ import { router, useForm } from '@inertiajs/react';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 
-import { Cents, FieldGrid, FormErrors, LocationOptions, UnitOptions, nameOf, toId, useDefaultUnit, useUnitScope } from '@/components/accounting/kit';
+import {
+    Cents,
+    FieldGrid,
+    FormErrors,
+    LocationOptions,
+    UnitOptions,
+    nameOf,
+    toId,
+    useDefaultUnit,
+    useUnitScope,
+} from '@/components/accounting/kit';
 import SalesLines, { blankSalesLine, salesLinesPayload, type SalesLine } from '@/components/accounting/SalesLines';
-import { Badge, Button, Checkbox, Empty, Field, Input, Modal, PageHeader, Panel, Select, Table, humanize } from '@/components/ui';
+import {
+    Badge,
+    Button,
+    Checkbox,
+    Empty,
+    Field,
+    Input,
+    Modal,
+    PageHeader,
+    Panel,
+    Select,
+    Table,
+    humanize,
+} from '@/components/ui';
 import AppLayout from '@/layouts/AppLayout';
 import type { Abilities, AccountOption, Client, Place, RecurringInvoice, Unit } from '@/types/accounting';
 
@@ -22,7 +45,11 @@ export default function RecurringIndex({ schedules, clients, units, locations, a
     const [adding, setAdding] = useState(false);
     const shown = useUnitScope(schedules);
     const toggle = (schedule: RecurringInvoice) =>
-        router.patch(`/sales/recurring-invoices/${schedule.id}`, { is_active: !schedule.is_active }, { preserveScroll: true });
+        router.patch(
+            `/sales/recurring-invoices/${schedule.id}`,
+            { is_active: !schedule.is_active },
+            { preserveScroll: true },
+        );
 
     return (
         <AppLayout>
@@ -39,14 +66,18 @@ export default function RecurringIndex({ schedules, clients, units, locations, a
             />
             <Panel flush>
                 {shown.length === 0 ? (
-                    <Empty title="No recurring invoices yet">Set one up for a client you bill on a regular cycle.</Empty>
+                    <Empty title="No recurring invoices yet">
+                        Set one up for a client you bill on a regular cycle.
+                    </Empty>
                 ) : (
                     <Table head={['Schedule', 'Client', 'Every', 'Next run', 'Ends', 'Amount', 'Status', '']}>
                         {shown.map((schedule) => (
                             <tr key={schedule.id}>
                                 <td>
                                     <span className="font-medium">{schedule.name}</span>
-                                    <div className="text-xs text-muted">{schedule.auto_issue ? 'Issued automatically' : 'Saved as a draft'}</div>
+                                    <div className="text-xs text-muted">
+                                        {schedule.auto_issue ? 'Issued automatically' : 'Saved as a draft'}
+                                    </div>
                                 </td>
                                 <td>{nameOf(clients, schedule.client_id)}</td>
                                 <td>{humanize(schedule.frequency)}</td>
@@ -55,7 +86,8 @@ export default function RecurringIndex({ schedules, clients, units, locations, a
                                 <td className="num">
                                     <Cents
                                         value={schedule.lines.reduce(
-                                            (sum, line) => sum + Math.round(Number(line.quantity) * line.unit_price_cents),
+                                            (sum, line) =>
+                                                sum + Math.round(Number(line.quantity) * line.unit_price_cents),
                                             0,
                                         )}
                                     />
@@ -153,13 +185,23 @@ function NewSchedule({
             }
         >
             <div className="space-y-4">
-                <FormErrors errors={errors} fields={['business_unit_id', 'location_id', 'client_id', 'name', 'next_run_on', 'ends_on']} />
+                <FormErrors
+                    errors={errors}
+                    fields={['business_unit_id', 'location_id', 'client_id', 'name', 'next_run_on', 'ends_on']}
+                />
                 <FieldGrid columns={3}>
                     <Field label="Name" error={errors.name}>
-                        <Input value={form.data.name} onChange={(e) => form.setData('name', e.target.value)} placeholder="Monthly retainer" />
+                        <Input
+                            value={form.data.name}
+                            onChange={(e) => form.setData('name', e.target.value)}
+                            placeholder="Monthly retainer"
+                        />
                     </Field>
                     <Field label="Unit" error={errors.business_unit_id}>
-                        <Select value={form.data.business_unit_id} onChange={(e) => form.setData('business_unit_id', e.target.value)}>
+                        <Select
+                            value={form.data.business_unit_id}
+                            onChange={(e) => form.setData('business_unit_id', e.target.value)}
+                        >
                             <UnitOptions units={units} />
                         </Select>
                     </Field>
@@ -174,7 +216,10 @@ function NewSchedule({
                         </Select>
                     </Field>
                     <Field label="Location" error={errors.location_id}>
-                        <Select value={form.data.location_id} onChange={(e) => form.setData('location_id', e.target.value)}>
+                        <Select
+                            value={form.data.location_id}
+                            onChange={(e) => form.setData('location_id', e.target.value)}
+                        >
                             <LocationOptions locations={locations} unit={form.data.business_unit_id} />
                         </Select>
                     </Field>
@@ -186,13 +231,26 @@ function NewSchedule({
                         </Select>
                     </Field>
                     <Field label="First invoice on" error={errors.next_run_on}>
-                        <Input type="date" value={form.data.next_run_on} onChange={(e) => form.setData('next_run_on', e.target.value)} />
+                        <Input
+                            type="date"
+                            value={form.data.next_run_on}
+                            onChange={(e) => form.setData('next_run_on', e.target.value)}
+                        />
                     </Field>
                     <Field label="Ends on" hint="Leave blank to keep going." error={errors.ends_on}>
-                        <Input type="date" value={form.data.ends_on} onChange={(e) => form.setData('ends_on', e.target.value)} />
+                        <Input
+                            type="date"
+                            value={form.data.ends_on}
+                            onChange={(e) => form.setData('ends_on', e.target.value)}
+                        />
                     </Field>
                 </FieldGrid>
-                <SalesLines lines={form.data.lines} onChange={(lines) => form.setData('lines', lines)} accounts={accounts} unit={form.data.business_unit_id} />
+                <SalesLines
+                    lines={form.data.lines}
+                    onChange={(lines) => form.setData('lines', lines)}
+                    accounts={accounts}
+                    unit={form.data.business_unit_id}
+                />
                 <Checkbox
                     label="Issue each invoice automatically instead of saving a draft"
                     checked={form.data.auto_issue}

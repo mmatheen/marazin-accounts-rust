@@ -1,7 +1,16 @@
 import { Link, router, useForm } from '@inertiajs/react';
 import { useState } from 'react';
 
-import { Cents, FieldGrid, FormErrors, MoneySelect, accountLabel, toCents, toId, toRupees } from '@/components/accounting/kit';
+import {
+    Cents,
+    FieldGrid,
+    FormErrors,
+    MoneySelect,
+    accountLabel,
+    toCents,
+    toId,
+    toRupees,
+} from '@/components/accounting/kit';
 import SalesLines, { salesLinesPayload, type SalesLine } from '@/components/accounting/SalesLines';
 import { invoiceTypes } from '@/components/accounting/salesTabs';
 import {
@@ -42,7 +51,16 @@ interface Props {
     can: Abilities;
 }
 
-export default function InvoiceShow({ invoice, allocations, credit_notes, refunds, accounts, money, today, can }: Props) {
+export default function InvoiceShow({
+    invoice,
+    allocations,
+    credit_notes,
+    refunds,
+    accounts,
+    money,
+    today,
+    can,
+}: Props) {
     const [tab, setTab] = useState<'lines' | 'payments'>('lines');
     const [dialog, setDialog] = useState<'credit' | 'refund' | 'void' | null>(null);
     const balance = invoice.total_cents - invoice.paid_cents - invoice.credited_cents + invoice.refunded_cents;
@@ -94,10 +112,17 @@ export default function InvoiceShow({ invoice, allocations, credit_notes, refund
             />
 
             <FigureStrip>
-                <Figure label="Total" value={<Cents value={invoice.total_cents} />} sub={`Tax ${(invoice.tax_cents / 100).toFixed(2)}`} />
+                <Figure
+                    label="Total"
+                    value={<Cents value={invoice.total_cents} />}
+                    sub={`Tax ${(invoice.tax_cents / 100).toFixed(2)}`}
+                />
                 <Figure label="Paid" value={<Cents value={invoice.paid_cents} />} />
                 <Figure label="Credited" value={<Cents value={invoice.credited_cents} />} />
-                <Figure label="Balance due" value={<Cents value={isDraft || invoice.status === 'void' ? 0 : balance} />} />
+                <Figure
+                    label="Balance due"
+                    value={<Cents value={isDraft || invoice.status === 'void' ? 0 : balance} />}
+                />
             </FigureStrip>
 
             <Tabs
@@ -128,7 +153,11 @@ export default function InvoiceShow({ invoice, allocations, credit_notes, refund
                                 {(invoice.lines ?? []).map((line) => (
                                     <tr key={line.id}>
                                         <td>{line.description}</td>
-                                        <td>{line.account_id ? accountLabel(accounts, line.account_id) : 'By invoice type'}</td>
+                                        <td>
+                                            {line.account_id
+                                                ? accountLabel(accounts, line.account_id)
+                                                : 'By invoice type'}
+                                        </td>
                                         <td className="num">{Number(line.quantity)}</td>
                                         <td className="num">
                                             <Cents value={line.unit_price_cents} />
@@ -156,7 +185,9 @@ export default function InvoiceShow({ invoice, allocations, credit_notes, refund
                                 )}
                             </tbody>
                         </Table>
-                        {invoice.notes && <p className="border-t border-rule px-4 py-3 text-sm text-muted">{invoice.notes}</p>}
+                        {invoice.notes && (
+                            <p className="border-t border-rule px-4 py-3 text-sm text-muted">{invoice.notes}</p>
+                        )}
                     </Panel>
                 ))}
 
@@ -208,8 +239,21 @@ export default function InvoiceShow({ invoice, allocations, credit_notes, refund
                 </div>
             )}
 
-            <CreditNoteDialog open={dialog === 'credit'} onClose={() => setDialog(null)} invoice={invoice} today={today} balance={balance} />
-            <RefundDialog open={dialog === 'refund'} onClose={() => setDialog(null)} invoice={invoice} today={today} money={money} unit={unit} />
+            <CreditNoteDialog
+                open={dialog === 'credit'}
+                onClose={() => setDialog(null)}
+                invoice={invoice}
+                today={today}
+                balance={balance}
+            />
+            <RefundDialog
+                open={dialog === 'refund'}
+                onClose={() => setDialog(null)}
+                invoice={invoice}
+                today={today}
+                money={money}
+                unit={unit}
+            />
             <VoidDialog open={dialog === 'void'} onClose={() => setDialog(null)} invoice={invoice} today={today} />
         </AppLayout>
     );
@@ -218,14 +262,12 @@ export default function InvoiceShow({ invoice, allocations, credit_notes, refund
 function EditLines({ invoice, accounts, unit }: { invoice: Invoice; accounts: AccountOption[]; unit: string }) {
     const form = useForm({
         discount: toRupees(invoice.discount_cents),
-        lines: (invoice.lines ?? []).map(
-            (line): SalesLine => ({
-                description: line.description,
-                quantity: String(Number(line.quantity)),
-                unit_price: toRupees(line.unit_price_cents),
-                account_id: line.account_id ? String(line.account_id) : '',
-            }),
-        ),
+        lines: (invoice.lines ?? []).map((line): SalesLine => ({
+            description: line.description,
+            quantity: String(Number(line.quantity)),
+            unit_price: toRupees(line.unit_price_cents),
+            account_id: line.account_id ? String(line.account_id) : '',
+        })),
     });
     const save = () => {
         form.transform((data) => ({ discount_cents: toCents(data.discount), lines: salesLinesPayload(data.lines) }));
@@ -242,9 +284,18 @@ function EditLines({ invoice, accounts, unit }: { invoice: Invoice; accounts: Ac
         >
             <div className="space-y-4">
                 <FormErrors errors={form.errors as Record<string, string | undefined>} />
-                <SalesLines lines={form.data.lines} onChange={(lines) => form.setData('lines', lines)} accounts={accounts} unit={unit} />
+                <SalesLines
+                    lines={form.data.lines}
+                    onChange={(lines) => form.setData('lines', lines)}
+                    accounts={accounts}
+                    unit={unit}
+                />
                 <Field label="Discount" className="max-w-xs">
-                    <Input inputMode="decimal" value={form.data.discount} onChange={(e) => form.setData('discount', e.target.value)} />
+                    <Input
+                        inputMode="decimal"
+                        value={form.data.discount}
+                        onChange={(e) => form.setData('discount', e.target.value)}
+                    />
                 </Field>
             </div>
         </Panel>
@@ -285,13 +336,23 @@ function CreditNoteDialog({
             }
         >
             <div className="space-y-4">
-                <p className="text-sm text-muted">Reduces what the client owes on this invoice and reverses the income.</p>
+                <p className="text-sm text-muted">
+                    Reduces what the client owes on this invoice and reverses the income.
+                </p>
                 <FieldGrid>
                     <Field label="Amount" error={errors.amount_cents}>
-                        <Input inputMode="decimal" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} />
+                        <Input
+                            inputMode="decimal"
+                            value={form.data.amount}
+                            onChange={(e) => form.setData('amount', e.target.value)}
+                        />
                     </Field>
                     <Field label="Date" error={errors.issued_on}>
-                        <Input type="date" value={form.data.issued_on} onChange={(e) => form.setData('issued_on', e.target.value)} />
+                        <Input
+                            type="date"
+                            value={form.data.issued_on}
+                            onChange={(e) => form.setData('issued_on', e.target.value)}
+                        />
                     </Field>
                 </FieldGrid>
                 <Field label="Reason" error={errors.reason}>
@@ -343,16 +404,31 @@ function RefundDialog({
             }
         >
             <div className="space-y-4">
-                <p className="text-sm text-muted">Refunds over the approval limit wait for approval before they are paid.</p>
+                <p className="text-sm text-muted">
+                    Refunds over the approval limit wait for approval before they are paid.
+                </p>
                 <FieldGrid>
                     <Field label="Paid from" error={errors.account_id}>
-                        <MoneySelect money={money} unit={unit} value={form.data.account_id} onChange={(value) => form.setData('account_id', value)} />
+                        <MoneySelect
+                            money={money}
+                            unit={unit}
+                            value={form.data.account_id}
+                            onChange={(value) => form.setData('account_id', value)}
+                        />
                     </Field>
                     <Field label="Amount" error={errors.amount_cents}>
-                        <Input inputMode="decimal" value={form.data.amount} onChange={(e) => form.setData('amount', e.target.value)} />
+                        <Input
+                            inputMode="decimal"
+                            value={form.data.amount}
+                            onChange={(e) => form.setData('amount', e.target.value)}
+                        />
                     </Field>
                     <Field label="Date" error={errors.paid_on}>
-                        <Input type="date" value={form.data.paid_on} onChange={(e) => form.setData('paid_on', e.target.value)} />
+                        <Input
+                            type="date"
+                            value={form.data.paid_on}
+                            onChange={(e) => form.setData('paid_on', e.target.value)}
+                        />
                     </Field>
                 </FieldGrid>
                 <Field label="Reason" error={errors.reason}>
@@ -363,7 +439,17 @@ function RefundDialog({
     );
 }
 
-function VoidDialog({ open, onClose, invoice, today }: { open: boolean; onClose: () => void; invoice: Invoice; today: string }) {
+function VoidDialog({
+    open,
+    onClose,
+    invoice,
+    today,
+}: {
+    open: boolean;
+    onClose: () => void;
+    invoice: Invoice;
+    today: string;
+}) {
     const form = useForm({ voided_on: today });
     return (
         <Modal
@@ -384,9 +470,15 @@ function VoidDialog({ open, onClose, invoice, today }: { open: boolean; onClose:
             }
         >
             <div className="space-y-4">
-                <p className="text-sm text-muted">Posts a reversing entry on the date below. The invoice number stays used.</p>
+                <p className="text-sm text-muted">
+                    Posts a reversing entry on the date below. The invoice number stays used.
+                </p>
                 <Field label="Void date" error={form.errors.voided_on}>
-                    <Input type="date" value={form.data.voided_on} onChange={(e) => form.setData('voided_on', e.target.value)} />
+                    <Input
+                        type="date"
+                        value={form.data.voided_on}
+                        onChange={(e) => form.setData('voided_on', e.target.value)}
+                    />
                 </Field>
             </div>
         </Modal>

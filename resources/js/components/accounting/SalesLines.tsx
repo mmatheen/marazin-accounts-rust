@@ -63,7 +63,9 @@ export default function SalesLines({
                                 <td className="py-1 pr-2">
                                     <Input
                                         value={line.description}
-                                        onChange={(e) => onChange(replaceAt(lines, index, { description: e.target.value }))}
+                                        onChange={(e) =>
+                                            onChange(replaceAt(lines, index, { description: e.target.value }))
+                                        }
                                         placeholder="What was sold"
                                     />
                                 </td>
@@ -71,14 +73,18 @@ export default function SalesLines({
                                     <Input
                                         inputMode="decimal"
                                         value={line.quantity}
-                                        onChange={(e) => onChange(replaceAt(lines, index, { quantity: e.target.value }))}
+                                        onChange={(e) =>
+                                            onChange(replaceAt(lines, index, { quantity: e.target.value }))
+                                        }
                                     />
                                 </td>
                                 <td className="py-1 pr-2">
                                     <Input
                                         inputMode="decimal"
                                         value={line.unit_price}
-                                        onChange={(e) => onChange(replaceAt(lines, index, { unit_price: e.target.value }))}
+                                        onChange={(e) =>
+                                            onChange(replaceAt(lines, index, { unit_price: e.target.value }))
+                                        }
                                         placeholder="0.00"
                                     />
                                 </td>

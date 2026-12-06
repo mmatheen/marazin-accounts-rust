@@ -18,9 +18,31 @@ import {
     useDefaultUnit,
 } from '@/components/accounting/kit';
 import { invoiceTabs } from '@/components/accounting/salesTabs';
-import { Button, Empty, Field, FilterBar, Input, Modal, PageHeader, Panel, Select, Table, Tabs, humanize } from '@/components/ui';
+import {
+    Button,
+    Empty,
+    Field,
+    FilterBar,
+    Input,
+    Modal,
+    PageHeader,
+    Panel,
+    Select,
+    Table,
+    Tabs,
+    humanize,
+} from '@/components/ui';
 import AppLayout from '@/layouts/AppLayout';
-import type { Abilities, Client, ClientPayment, Invoice, MoneyOption, Paginated, Place, Unit } from '@/types/accounting';
+import type {
+    Abilities,
+    Client,
+    ClientPayment,
+    Invoice,
+    MoneyOption,
+    Paginated,
+    Place,
+    Unit,
+} from '@/types/accounting';
 
 interface Props {
     payments: Paginated<ClientPayment>;
@@ -33,7 +55,16 @@ interface Props {
     can: Abilities;
 }
 
-export default function PaymentsIndex({ payments, open_invoices, clients, units, locations, money, today, can }: Props) {
+export default function PaymentsIndex({
+    payments,
+    open_invoices,
+    clients,
+    units,
+    locations,
+    money,
+    today,
+    can,
+}: Props) {
     const [adding, setAdding] = useState(false);
     return (
         <AppLayout>
@@ -52,14 +83,19 @@ export default function PaymentsIndex({ payments, open_invoices, clients, units,
             <Panel flush>
                 <FilterBar count={`${payments.total} receipts`} />
                 {payments.data.length === 0 ? (
-                    <Empty title="No payments received yet">Record a payment when a client pays one or more invoices.</Empty>
+                    <Empty title="No payments received yet">
+                        Record a payment when a client pays one or more invoices.
+                    </Empty>
                 ) : (
                     <Table head={['Receipt', 'Client', 'Received', 'Method', 'Reference', 'Amount']}>
                         {payments.data.map((payment) => (
                             <tr key={payment.id}>
                                 <td className="font-medium">{payment.number}</td>
                                 <td>
-                                    <Link href={`/sales/clients/${payment.client_id}`} className="text-[var(--unit)] hover:underline">
+                                    <Link
+                                        href={`/sales/clients/${payment.client_id}`}
+                                        className="text-[var(--unit)] hover:underline"
+                                    >
                                         {nameOf(clients, payment.client_id)}
                                     </Link>
                                 </td>
@@ -73,7 +109,11 @@ export default function PaymentsIndex({ payments, open_invoices, clients, units,
                         ))}
                     </Table>
                 )}
-                <Pager page={payments.current_page} last={payments.last_page} href={(page) => `/sales/payments?page=${page}`} />
+                <Pager
+                    page={payments.current_page}
+                    last={payments.last_page}
+                    href={(page) => `/sales/payments?page=${page}`}
+                />
             </Panel>
             <RecordPayment
                 open={adding}
@@ -130,7 +170,8 @@ function RecordPayment({
             number: invoice.number,
             date: invoice.issued_on,
             due_on: invoice.due_on,
-            outstanding_cents: invoice.total_cents - invoice.paid_cents - invoice.credited_cents + invoice.refunded_cents,
+            outstanding_cents:
+                invoice.total_cents - invoice.paid_cents - invoice.credited_cents + invoice.refunded_cents,
         }));
 
     const submit = () => {
@@ -173,18 +214,31 @@ function RecordPayment({
             <div className="space-y-4">
                 <FormErrors
                     errors={errors}
-                    fields={['business_unit_id', 'location_id', 'client_id', 'account_id', 'received_on', 'amount_cents', 'method']}
+                    fields={[
+                        'business_unit_id',
+                        'location_id',
+                        'client_id',
+                        'account_id',
+                        'received_on',
+                        'amount_cents',
+                        'method',
+                    ]}
                 />
                 <FieldGrid columns={3}>
                     <Field label="Unit" error={errors.business_unit_id}>
-                        <Select value={form.data.business_unit_id} onChange={(e) => form.setData('business_unit_id', e.target.value)}>
+                        <Select
+                            value={form.data.business_unit_id}
+                            onChange={(e) => form.setData('business_unit_id', e.target.value)}
+                        >
                             <UnitOptions units={units} />
                         </Select>
                     </Field>
                     <Field label="Client" error={errors.client_id}>
                         <Select
                             value={form.data.client_id}
-                            onChange={(e) => form.setData((data) => ({ ...data, client_id: e.target.value, allocations: {} }))}
+                            onChange={(e) =>
+                                form.setData((data) => ({ ...data, client_id: e.target.value, allocations: {} }))
+                            }
                         >
                             <option value="">Choose a client</option>
                             {unitClients.map((client) => (
@@ -195,7 +249,10 @@ function RecordPayment({
                         </Select>
                     </Field>
                     <Field label="Location" error={errors.location_id}>
-                        <Select value={form.data.location_id} onChange={(e) => form.setData('location_id', e.target.value)}>
+                        <Select
+                            value={form.data.location_id}
+                            onChange={(e) => form.setData('location_id', e.target.value)}
+                        >
                             <LocationOptions locations={locations} unit={form.data.business_unit_id} />
                         </Select>
                     </Field>
@@ -208,7 +265,11 @@ function RecordPayment({
                         />
                     </Field>
                     <Field label="Date received" error={errors.received_on}>
-                        <Input type="date" value={form.data.received_on} onChange={(e) => form.setData('received_on', e.target.value)} />
+                        <Input
+                            type="date"
+                            value={form.data.received_on}
+                            onChange={(e) => form.setData('received_on', e.target.value)}
+                        />
                     </Field>
                     <Field label="Amount received" error={errors.amount_cents}>
                         <Input
@@ -234,7 +295,10 @@ function RecordPayment({
                         </Select>
                     </Field>
                     <Field label="Reference" hint="Cheque or transfer number.">
-                        <Input value={form.data.reference} onChange={(e) => form.setData('reference', e.target.value)} />
+                        <Input
+                            value={form.data.reference}
+                            onChange={(e) => form.setData('reference', e.target.value)}
+                        />
                     </Field>
                 </FieldGrid>
                 <div>
@@ -243,7 +307,11 @@ function RecordPayment({
                         documents={documents}
                         values={form.data.allocations}
                         onChange={(allocations) => form.setData('allocations', allocations)}
-                        empty={form.data.client_id ? 'This client has no open invoices.' : 'Choose a client to see their open invoices.'}
+                        empty={
+                            form.data.client_id
+                                ? 'This client has no open invoices.'
+                                : 'Choose a client to see their open invoices.'
+                        }
                     />
                 </div>
             </div>

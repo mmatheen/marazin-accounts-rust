@@ -7,7 +7,15 @@ import { Button, Field, Figure, FigureStrip, Input, PageHeader, Panel, Table, hu
 import AppLayout from '@/layouts/AppLayout';
 import type { Abilities, Client, Statement } from '@/types/accounting';
 
-export default function ClientShow({ client, statement, can }: { client: Client; statement: Statement; can: Abilities }) {
+export default function ClientShow({
+    client,
+    statement,
+    can,
+}: {
+    client: Client;
+    statement: Statement;
+    can: Abilities;
+}) {
     const [editing, setEditing] = useState(false);
     const [from, setFrom] = useState(statement.from);
     const [to, setTo] = useState(statement.to);
@@ -17,11 +25,17 @@ export default function ClientShow({ client, statement, can }: { client: Client;
             <PageHeader
                 back={{ href: '/sales/clients', label: 'Clients' }}
                 title={client.name}
-                description={[client.email, client.phone, `${client.credit_days} credit days`].filter(Boolean).join(' · ')}
+                description={[client.email, client.phone, `${client.credit_days} credit days`]
+                    .filter(Boolean)
+                    .join(' · ')}
                 actions={can.create && <Button onClick={() => setEditing(true)}>Edit client</Button>}
             />
             <FigureStrip>
-                <Figure label="Opening balance" value={<Cents value={statement.opening_balance_cents} />} sub={statement.from} />
+                <Figure
+                    label="Opening balance"
+                    value={<Cents value={statement.opening_balance_cents} />}
+                    sub={statement.from}
+                />
                 <Figure
                     label="Invoiced in period"
                     value={<Cents value={statement.rows.reduce((sum, row) => sum + row.debit_cents, 0)} />}
@@ -44,7 +58,12 @@ export default function ClientShow({ client, statement, can }: { client: Client;
                         }}
                     >
                         <Field label="From">
-                            <Input type="date" className="w-40" value={from} onChange={(e) => setFrom(e.target.value)} />
+                            <Input
+                                type="date"
+                                className="w-40"
+                                value={from}
+                                onChange={(e) => setFrom(e.target.value)}
+                            />
                         </Field>
                         <Field label="To">
                             <Input type="date" className="w-40" value={to} onChange={(e) => setTo(e.target.value)} />
