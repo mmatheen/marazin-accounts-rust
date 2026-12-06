@@ -8,11 +8,24 @@ use crate::http::handlers::investor_statements::{self as statements_api, Stateme
 use crate::http::handlers::investors as api;
 use crate::http::handlers::investors::NewInvestor;
 use crate::http::handlers::payroll_web::units;
-use crate::models::{Investor, InvestorAgreement, User};
+use crate::models::{Investor, InvestorAgreement, InvestorPayout, User};
 
+/// Investors with every agreement and payout; seeing the list already needs company-wide investor access.
 pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<Page> {
     let Json(investors) = api::index(Authenticated(user)).await?;
-    Ok(inertia::render("Investors/Index", props! { investors }))
+    let agreements = InvestorAgreement::query()
+        .order_by(InvestorAgreement::starts_on.desc())
+        .get()
+        .await?;
+    let payouts = InvestorPayout::query()
+        .order_by(InvestorPayout::paid_on.desc())
+        .order_by(InvestorPayout::id.desc())
+        .get()
+        .await?;
+    Ok(inertia::render(
+        "Investors/Index",
+        props! { investors, agreements, payouts, units => units().await? },
+    ))
 }
 
 pub async fn store(user: Authenticated<User>, input: Valid<NewInvestor>) -> laravel::Result<Redirect> {

@@ -17,7 +17,7 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
 pub async fn store(user: Authenticated<User>, input: Valid<NewBudget>) -> laravel::Result<Redirect> {
     let Created(budget) = api::store(user, input).await?;
     inertia::flash("toast", "Budget saved.")?;
-    Ok(Redirect::to(format!("/budgets/{}", budget.id)))
+    Ok(Redirect::to(format!("/accounting/budgets/{}", budget.id)))
 }
 
 pub async fn show(Authenticated(user): Authenticated<User>, budget: Budget) -> laravel::Result<Page> {

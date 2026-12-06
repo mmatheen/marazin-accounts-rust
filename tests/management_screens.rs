@@ -22,7 +22,7 @@ async fn user_with(role: &str, unit: Option<u64>) -> laravel::Result<User> {
 }
 
 #[laravel::test]
-async fn the_home_page_is_the_owner_dashboard(app: Application) -> laravel::Result<()> {
+async fn the_dashboard_reads_the_ledger_when_no_figures_are_entered(app: Application) -> laravel::Result<()> {
     app.travel_to("2027-04-20T10:00:00Z".parse::<laravel::time::Timestamp>().unwrap());
     let software = unit("SW").await;
     let online = Location::first_where(Location::name.eq("Online")).await?.unwrap();
@@ -34,15 +34,13 @@ async fn the_home_page_is_the_owner_dashboard(app: Application) -> laravel::Resu
     .await?;
     let owner = user_with("Management", None).await?;
 
-    app.get("/dashboard")
+    app.get("/api/dashboard")
         .acting_as(&owner)
         .await
-        .assert_inertia()
-        .component("Dashboard")
-        .has_count("dashboard.units", 2)
-        .has("approvals")
-        .equals("dashboard.bank_and_cash", "1500.00")
-        .equals("dashboard.units.1.revenue", "1500.00");
+        .assert_ok()
+        .assert_json_path("bank_and_cash", "1500.00")
+        .assert_json_path("units.1.revenue", "1500.00")
+        .assert_json_path("units.1.net_profit", "1500.00");
 
     Ok(())
 }
@@ -57,7 +55,8 @@ async fn investors_are_added_and_paid_on_screen(app: Application) -> laravel::Re
         .await
         .assert_inertia()
         .component("Investors/Index")
-        .has_count("investors", 0);
+        .has_count("investors", 0)
+        .has_count("payouts", 0);
 
     app.post("/investors")
         .acting_as(&finance)
@@ -86,7 +85,7 @@ async fn investors_are_added_and_paid_on_screen(app: Application) -> laravel::Re
         .assert_redirect();
     let agreement = InvestorAgreement::query().first_or_fail().await?;
 
-    app.put("/monthly-figures")
+    app.put("/accounting/monthly-figures")
         .acting_as(&finance)
         .json(json!({
             "business_unit_id": academy.id,
@@ -124,7 +123,7 @@ async fn investors_are_added_and_paid_on_screen(app: Application) -> laravel::Re
         .has_count("detail.payouts", 1)
         .equals("detail.statements.0.payout_due", "100000.00")
         .equals("detail.payable_balance", "0.00");
-    app.get("/monthly-figures")
+    app.get("/accounting/monthly-figures")
         .acting_as(&finance)
         .await
         .assert_inertia()
@@ -139,7 +138,7 @@ async fn budgets_and_reports_render_with_downloads(app: Application) -> laravel:
     let academy = unit("MA").await;
     let finance = user_with("Head of Finance", None).await?;
 
-    app.post("/budgets")
+    app.post("/accounting/budgets")
         .acting_as(&finance)
         .json(json!({
             "name": "Academy 2026/27",
@@ -154,38 +153,55 @@ async fn budgets_and_reports_render_with_downloads(app: Application) -> laravel:
         .assert_redirect();
     let budget = app::models::Budget::query().first_or_fail().await?;
 
-    app.get("/budgets")
+    app.get("/accounting/budgets")
         .acting_as(&finance)
         .await
         .assert_inertia()
         .component("Budgets/Index")
         .has_count("budgets", 1);
-    app.get(format!("/budgets/{}", budget.id))
+    app.get(format!("/accounting/budgets/{}", budget.id))
         .acting_as(&finance)
         .await
         .assert_inertia()
         .component("Budgets/Show")
         .has_count("budget.lines", 1);
-    app.get(format!("/budgets/{}/export?format=xlsx", budget.id))
+    app.get(format!("/accounting/budgets/{}/export?format=xlsx", budget.id))
         .acting_as(&finance)
         .await
         .assert_ok();
 
-    app.get("/reports")
+    app.get("/accounting/reports")
         .acting_as(&finance)
         .await
-        .assert_inertia()
-        .component("Reports/Index")
-        .has("accounts");
-    app.get(format!("/reports/balance-sheet?business_unit_id={}&to=2027-03-31", academy.id))
+        .assert_redirect();
+    app.get(format!(
+        "/accounting/reports/balance-sheet?business_unit_id={}&to=2027-03-31",
+        academy.id
+    ))
+    .acting_as(&finance)
+    .await
+    .assert_inertia()
+    .component("Reports/Show")
+    .equals("tab", "balance-sheet")
+    .equals("report.title", "Balance sheet")
+    .has("accounts");
+    app.get("/accounting/reports/budget-vs-actual")
         .acting_as(&finance)
         .await
         .assert_inertia()
         .component("Reports/Show")
-        .equals("statement", "balance-sheet")
-        .equals("report.title", "Balance sheet");
+        .has_count("budgets", 1)
+        .has_count("budget.lines", 1);
+    app.get("/accounting/reports/general-ledger")
+        .acting_as(&finance)
+        .await
+        .assert_inertia()
+        .equals("report", serde_json::Value::Null);
     let pdf = app
-        .get(format!("/reports/profit-and-loss/export?business_unit_id={}&format=pdf", academy.id))
+        .get(format!(
+            "/accounting/reports/profit-and-loss/export?business_unit_id={}&format=pdf",
+            academy.id
+        ))
         .acting_as(&finance)
         .await;
     assert!(pdf.assert_ok().text().starts_with("%PDF"));
@@ -198,7 +214,7 @@ async fn screens_respect_unit_access(app: Application) -> laravel::Result<()> {
     let software = unit("SW").await;
     let accountant = user_with("Accounts executive", Some(software.id)).await?;
 
-    app.get("/reports/profit-and-loss")
+    app.get("/accounting/reports/profit-and-loss")
         .acting_as(&accountant)
         .await
         .assert_forbidden();
