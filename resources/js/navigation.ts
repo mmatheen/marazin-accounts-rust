@@ -3,7 +3,9 @@ import {
     FileSpreadsheet,
     Fingerprint,
     HandCoins,
+    History,
     LayoutGrid,
+    ShieldCheck,
     Users,
     Wallet,
     type LucideIcon,
@@ -48,5 +50,11 @@ export const navigation: NavGroup[] = [
             { href: '/payroll/reports', label: 'Statutory and reports', icon: FileSpreadsheet, module: 'payroll' },
         ],
     },
-    { title: 'Administration', items: [] },
+    {
+        title: 'Administration',
+        items: [
+            { href: '/users', label: 'Users and roles', icon: ShieldCheck, module: 'users' },
+            { href: '/audit', label: 'Audit log', icon: History, module: 'audit_log' },
+        ],
+    },
 ];

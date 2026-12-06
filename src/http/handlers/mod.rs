@@ -1,6 +1,7 @@
 pub mod academy;
 pub mod account_ledgers;
 pub mod accounts;
+pub mod admin_web;
 pub mod api_tokens;
 pub mod approval_decisions;
 pub mod approvals;

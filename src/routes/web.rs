@@ -22,6 +22,7 @@ pub fn routes(route: &mut Router) {
 
         route.prefix("/payroll").group(payroll_routes);
         super::management::routes(route);
+        super::admin::routes(route);
     });
 
     route.fallback(async || laravel::abort(404));

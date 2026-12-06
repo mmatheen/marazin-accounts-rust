@@ -1,8 +1,8 @@
-import { Link, router, usePage } from '@inertiajs/react';
-import { LogOut, Menu, Monitor, Moon, Sun, X } from 'lucide-react';
+import { Form, Link, router, usePage } from '@inertiajs/react';
+import { KeyRound, LogOut, Menu, Monitor, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { Alert, PageHeader, Tabs, cx, unitColour } from '@/components/ui';
+import { Alert, Button, Field, Input, Modal, PageHeader, Tabs, cx, unitColour } from '@/components/ui';
 import { navigation } from '@/navigation';
 
 export interface Section {
@@ -266,6 +266,7 @@ function UserFoot() {
                 <div className="truncate text-[13px] font-medium text-white">{auth.user.name}</div>
                 <div className="truncate text-[11.5px] text-white/60">{auth.roles?.join(', ')}</div>
             </div>
+            <ChangePassword />
             <ThemeSwitch />
             <Link
                 href="/logout"
@@ -278,6 +279,52 @@ function UserFoot() {
                 <LogOut size={16} />
             </Link>
         </div>
+    );
+}
+
+function ChangePassword() {
+    const [open, setOpen] = useState(false);
+    return (
+        <>
+            <button
+                type="button"
+                onClick={() => setOpen(true)}
+                className="rounded p-1.5 text-white/70 hover:bg-white/10 hover:text-white"
+                aria-label="Change password"
+                title="Change password"
+            >
+                <KeyRound size={16} />
+            </button>
+            <Modal open={open} onClose={() => setOpen(false)} title="Change password">
+                <Form
+                    action="/password"
+                    method="put"
+                    resetOnSuccess
+                    onSuccess={() => setOpen(false)}
+                    className="flex flex-col gap-4"
+                >
+                    {({ errors, processing }) => (
+                        <>
+                            <Field label="Current password" error={errors.current_password}>
+                                <Input name="current_password" type="password" autoComplete="current-password" />
+                            </Field>
+                            <Field label="New password" hint="At least 8 characters" error={errors.password}>
+                                <Input name="password" type="password" autoComplete="new-password" />
+                            </Field>
+                            <Field label="New password again" error={errors.password_confirmation}>
+                                <Input name="password_confirmation" type="password" autoComplete="new-password" />
+                            </Field>
+                            <div className="flex justify-end gap-2">
+                                <Button onClick={() => setOpen(false)}>Cancel</Button>
+                                <Button type="submit" variant="primary" disabled={processing}>
+                                    Change password
+                                </Button>
+                            </div>
+                        </>
+                    )}
+                </Form>
+            </Modal>
+        </>
     );
 }
 
