@@ -884,7 +884,7 @@ fn component_def(component: &SalaryComponent) -> engine::ComponentDef {
     }
 }
 
-fn rate_set(set: &StatutoryRateSet) -> engine::StatutoryRates {
+pub(crate) fn rate_set(set: &StatutoryRateSet) -> engine::StatutoryRates {
     engine::StatutoryRates {
         effective_from: engine::PayPeriod::new(i32::from(set.effective_from.year()), set.effective_from.month() as u32),
         label: set.label.clone(),

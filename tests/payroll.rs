@@ -636,3 +636,123 @@ async fn academy_mentor_payouts_are_paid_through_the_run(app: Application) -> la
     assert_eq!(unpaid, Some(true));
     Ok(())
 }
+
+#[laravel::test]
+async fn late_days_can_be_accepted_as_recorded_in_one_go(app: Application) -> laravel::Result<()> {
+    let s = setup().await?;
+    hire(&app, &s, "1001", s.academy.id, 100_000).await;
+
+    // Two Mondays, both an hour late.
+    let file = "1001\t2026-11-02 09:00:00\t1\t0\n1001\t2026-11-02 17:30:00\t1\t0\n\
+                1001\t2026-11-09 09:00:00\t1\t0\n1001\t2026-11-09 17:30:00\t1\t0\n";
+    app.post("/api/payroll/attendance-imports")
+        .acting_as(&s.officer)
+        .header("accept", "application/json")
+        .attach("file", Attachment::from_data(file.as_bytes().to_vec(), "attlog.dat"))
+        .await
+        .assert_created();
+    let days = AttendanceDay::query()
+        .filter(AttendanceDay::exception.eq("late"))
+        .get()
+        .await?;
+    assert_eq!(days.len(), 2);
+    let ids: Vec<u64> = days.iter().map(|d| d.id).collect();
+
+    app.post("/api/payroll/attendance-confirmations")
+        .acting_as(&s.officer)
+        .json(json!({ "day_ids": ids, "reason": "Bus strike" }))
+        .await
+        .assert_ok()
+        .assert_json_path("confirmed", 2);
+    for id in &ids {
+        let day = AttendanceDay::find_or_fail(*id).await?;
+        assert_eq!(day.approval_status, ApprovalStatus::Approved);
+        assert_eq!(day.late_minutes, days[0].late_minutes);
+        assert_eq!(day.reason.as_deref(), Some("Bus strike"));
+    }
+
+    // Already handled, so they can't be accepted twice.
+    app.post("/api/payroll/attendance-confirmations")
+        .acting_as(&s.officer)
+        .json(json!({ "day_ids": ids, "reason": "Again" }))
+        .await
+        .assert_invalid(&["day_ids"]);
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_unmatched_fingerprint_id_can_be_linked_to_its_owner(app: Application) -> laravel::Result<()> {
+    let s = setup().await?;
+    let mut employee = hire(&app, &s, "1001", s.academy.id, 100_000).await;
+    update!(employee {
+        attendance_device_user_id: None::<String>,
+    })
+    .await?;
+
+    let file = "77\t2026-11-02 08:00:00\t1\t0\n77\t2026-11-02 17:00:00\t1\t0\n";
+    app.post("/api/payroll/attendance-imports")
+        .acting_as(&s.officer)
+        .header("accept", "application/json")
+        .attach("file", Attachment::from_data(file.as_bytes().to_vec(), "attlog.dat"))
+        .await
+        .assert_created();
+    app.get("/api/payroll/unmatched-device-ids")
+        .acting_as(&s.officer)
+        .await
+        .assert_ok()
+        .assert_json_path("0.device_user_id", "77")
+        .assert_json_path("0.punch_count", 2);
+
+    app.post("/api/payroll/device-id-links")
+        .acting_as(&s.officer)
+        .json(json!({ "device_user_id": "77", "employee_id": employee.id }))
+        .await
+        .assert_ok();
+
+    let employee = Employee::find_or_fail(employee.id).await?;
+    assert_eq!(employee.attendance_device_user_id.as_deref(), Some("77"));
+    let day = AttendanceDay::first_where(AttendanceDay::employee_id.eq(employee.id))
+        .await?
+        .unwrap();
+    assert_eq!(day.status, DayStatus::Present);
+    app.get("/api/payroll/unmatched-device-ids")
+        .acting_as(&s.officer)
+        .await
+        .assert_json(json!([]));
+
+    let other = hire(&app, &s, "1002", s.academy.id, 100_000).await;
+    app.post("/api/payroll/device-id-links")
+        .acting_as(&s.officer)
+        .json(json!({ "device_user_id": "77", "employee_id": other.id }))
+        .await
+        .assert_invalid(&["employee_id"]);
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_apit_checker_shows_deductions_band_by_band(app: Application) -> laravel::Result<()> {
+    let s = setup().await?;
+    let check = app
+        .get("/api/payroll/apit-check?period=2026-11&taxable_pay=250000")
+        .acting_as(&s.officer)
+        .await
+        .assert_ok()
+        .json();
+    let amount = |key: &str| check[key].as_str().unwrap().parse::<f64>().unwrap();
+    assert_eq!(amount("annual_taxable"), 3_000_000.0);
+    assert_eq!(amount("annual_tax"), 96_000.0);
+    assert_eq!(amount("monthly_apit"), 8_000.0);
+    assert_eq!(amount("epf_employee"), 20_000.0);
+    assert_eq!(amount("epf_employer"), 30_000.0);
+    assert_eq!(amount("etf"), 7_500.0);
+    assert_eq!(
+        check["bands"][1]["tax"].as_str().unwrap().parse::<f64>().unwrap(),
+        60_000.0
+    );
+
+    app.get("/api/payroll/apit-check?period=2026-11&taxable_pay=250000")
+        .acting_as(&User::factory().create().await?)
+        .await
+        .assert_forbidden();
+    Ok(())
+}

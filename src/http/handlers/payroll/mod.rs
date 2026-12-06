@@ -1,12 +1,15 @@
 //! Payroll REST API (spec section 4), mounted under `/api/payroll`.
 
 pub mod apit_certificates;
+pub mod apit_checks;
 pub mod approval_chains;
 pub mod attendance_builds;
+pub mod attendance_confirmations;
 pub mod attendance_days;
 pub mod attendance_imports;
 pub mod bank_file_templates;
 pub mod bank_files;
+pub mod device_id_links;
 pub mod employees;
 pub mod employments;
 pub mod holidays;
@@ -29,6 +32,7 @@ pub mod salary_revisions;
 pub mod staff_loans;
 pub mod statutory_rate_sets;
 pub mod statutory_returns;
+pub mod unmatched_device_ids;
 
 use laravel::http::Download;
 use laravel::prelude::*;

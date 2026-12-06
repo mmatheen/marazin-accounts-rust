@@ -4,8 +4,11 @@ use laravel::prelude::*;
 
 use super::people;
 use crate::http::handlers::payroll::attendance_builds::{self as builds_api, NewBuild};
+use crate::http::handlers::payroll::attendance_confirmations::{self as confirmations_api, NewConfirmation};
 use crate::http::handlers::payroll::attendance_days::{self as days_api, DayCorrection, DayEntry, DayFilters};
 use crate::http::handlers::payroll::attendance_imports::{self as imports_api, NewImport};
+use crate::http::handlers::payroll::device_id_links::{self as links_api, NewLink};
+use crate::http::handlers::payroll::unmatched_device_ids as unmatched_api;
 use crate::models::User;
 use crate::models::payroll::AttendanceDay;
 
@@ -17,9 +20,10 @@ pub async fn index(
     filters.exceptions = true;
     let Json(exceptions) = days_api::index(Authenticated(user.clone()), Query(filters)).await?;
     let Json(imports) = imports_api::index(Authenticated(user.clone())).await?;
+    let Json(unmatched) = unmatched_api::index(Authenticated(user.clone())).await?;
     Ok(inertia::render(
         "Payroll/Attendance/Index",
-        props! { exceptions, imports, people => people(&user).await? },
+        props! { exceptions, imports, unmatched, people => people(&user).await? },
     ))
 }
 
@@ -56,5 +60,26 @@ pub async fn update_day(
 pub async fn store_day(user: Authenticated<User>, input: Valid<DayEntry>) -> laravel::Result<Redirect> {
     let _ = days_api::store(user, input).await?;
     inertia::flash("toast", "Day saved.")?;
+    Ok(Redirect::back())
+}
+
+pub async fn store_confirmation(user: Authenticated<User>, input: Valid<NewConfirmation>) -> laravel::Result<Redirect> {
+    let Json(result) = confirmations_api::store(user, input).await?;
+    inertia::flash(
+        "toast",
+        format!("{} days sent for approval as recorded.", result["confirmed"]),
+    )?;
+    Ok(Redirect::back())
+}
+
+pub async fn store_link(user: Authenticated<User>, input: Valid<NewLink>) -> laravel::Result<Redirect> {
+    let Json(employee) = links_api::store(user, input).await?;
+    inertia::flash(
+        "toast",
+        format!(
+            "Fingerprint ID linked to {}; their days were built from the punches.",
+            employee.display_name()
+        ),
+    )?;
     Ok(Redirect::back())
 }

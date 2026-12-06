@@ -4,7 +4,9 @@ use laravel::prelude::*;
 use crate::http::handlers::payroll::{
     apit_certificates, bank_files, payroll_journals, payroll_reports, payslip_pdfs, statutory_returns,
 };
-use crate::http::handlers::payroll_web::{approval_rules, attendance, employees, leave, loans, reports, runs};
+use crate::http::handlers::payroll_web::{
+    approval_rules, attendance, employees, leave, loans, pay_rules, reports, runs, statutory,
+};
 use crate::http::handlers::{dashboard, selected_unit, sessions, welcome};
 
 pub fn routes(route: &mut Router) {
@@ -46,6 +48,8 @@ fn payroll_routes(route: &mut Router) {
     route.post("/attendance-builds", attendance::store_build);
     route.post("/attendance-days", attendance::store_day);
     route.patch("/attendance-days/{attendance_day}", attendance::update_day);
+    route.post("/attendance-confirmations", attendance::store_confirmation);
+    route.post("/device-id-links", attendance::store_link);
 
     route.get("/leave", leave::index);
     route.post("/leave-requests", leave::store);
@@ -70,6 +74,11 @@ fn payroll_routes(route: &mut Router) {
 
     route.get("/reports", reports::index);
 
+    route.get("/settings", async || Redirect::to("/payroll/settings/pay-rules"));
+    route.get("/settings/pay-rules", pay_rules::index);
+    route.patch("/settings/pay-rules/employees/{employee}", pay_rules::update_shift);
+    route.patch("/settings/pay-rules/employments/{employment}", pay_rules::update_rules);
+    route.get("/settings/statutory", statutory::index);
     route.get("/settings/approval-rules", approval_rules::index);
     route.put("/settings/approval-rules/{transaction_type}", approval_rules::update);
 

@@ -114,7 +114,7 @@ export const navigation: NavGroup[] = [
         title: 'Administration',
         items: [
             {
-                href: '/payroll/settings/approval-rules',
+                href: '/payroll/settings',
                 label: 'Payroll settings',
                 icon: Settings,
                 module: 'approvals',
